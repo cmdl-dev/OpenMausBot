@@ -161,6 +161,7 @@ export const VITEST_SUBSETS = {
       "server/cloud-team-rules-running-turn.e2e.test.ts",
       "server/outside-work-threads.e2e.test.ts",
       "server/own-home.e2e.test.ts",
+      "server/own-home-lent-screen.e2e.test.ts",
       "server/places-elsewhere.e2e.test.ts",
       "server/question-routing.e2e.test.ts",
       "server/team-protocol.e2e.test.ts",

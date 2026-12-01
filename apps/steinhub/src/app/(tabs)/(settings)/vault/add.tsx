@@ -96,8 +96,7 @@ export default function VaultAddScreen() {
     try {
       await connection.addToVault(built.item);
       setFields({});
-      if (router.canGoBack()) router.back();
-      else router.replace("/vault");
+      router.dismissTo("/vault");
     } catch (failure) {
       setError(problemText(failure, world.host.name));
     } finally {

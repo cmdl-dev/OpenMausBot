@@ -31,8 +31,10 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
 
+const modalHeader = { headerShown: true, title: "", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg } };
+
 export const unstable_settings = {
-  anchor: "(drawer)",
+  anchor: "(tabs)",
 };
 
 /** "System" redraws when the phone's appearance changes, since every style is built once at start. */
@@ -62,10 +64,10 @@ export default function RootLayout() {
             <FollowTheme />
             <OpenChiefOnLaunch />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-              <Stack.Screen name="(drawer)" />
-              <Stack.Screen name="onboarding" options={{ presentation: "fullScreenModal" }} />
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="onboarding" options={{ presentation: "fullScreenModal", ...modalHeader }} />
               <Stack.Screen name="image" options={{ presentation: "fullScreenModal", animation: "fade", contentStyle: { backgroundColor: colors.viewer } }} />
-              <Stack.Screen name="browser" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
+              <Stack.Screen name="browser" options={{ presentation: "fullScreenModal", gestureEnabled: false, ...modalHeader }} />
               <Stack.Screen name="sheets/bot-picker" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/bot-menu" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/new-folder" options={sheetScreenOptions} />

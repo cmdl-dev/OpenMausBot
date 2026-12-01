@@ -11,7 +11,7 @@ function DrawerWithoutAnimation() {
 async function dictateOnHome() {
   speech.reset();
   speech.granted = true;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/new" });
   await fireEvent.changeText(screen.getByLabelText("Message"), "Draft");
   await fireEvent.press(screen.getByLabelText("Dictate"));
 }
@@ -88,7 +88,7 @@ test("Cancel stops listening and leaves the field as it was", async () => {
 
 test("without microphone access the field stays and says what to turn on", async () => {
   speech.reset();
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/new" });
   await fireEvent.press(screen.getByLabelText("Dictate"));
   expect(await screen.findByText(/Dictation needs microphone and speech recognition access/)).toBeTruthy();
   expect(speech.calls).toEqual([]);

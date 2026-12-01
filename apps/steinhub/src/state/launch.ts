@@ -28,6 +28,6 @@ export function useOpenChiefOnLaunch(): void {
     if (world.bots.length === 0) return;
     settled.current = true;
     const threadId = chiefThreadId(world.bots, world.threads);
-    if (threadId) router.replace({ pathname: "/chat/[id]", params: { id: threadId } });
+    if (threadId) router.push({ pathname: "/chat/[id]", params: { id: threadId } });
   }, [world, pathname, params]);
 }

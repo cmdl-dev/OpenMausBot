@@ -78,7 +78,7 @@ export default function BrowserScreen() {
   return (
     <Screen
       scroll={false}
-      header={<PageTopBar leading="back" title={title} />}
+      header={<PageTopBar leading="dismiss" title={title} />}
       footer={
         <View style={styles.footer}>
           {problem ? (

@@ -86,7 +86,7 @@ async function launch(initialUrl: string, routes: Record<string, Parameters<type
     ...routes,
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/bots")).toBe(true));
@@ -193,7 +193,7 @@ describe("the inbox", () => {
 
 test("New automation starts a chat with the Chief of Staff, drafted", async () => {
   await launch("/automations");
-  await fireEvent.press(await screen.findByLabelText("New automation"));
+  await fireEvent.press(await screen.findByText("New automation"));
   expect(await screen.findByLabelText("Switch bot, MausBot")).toBeTruthy();
   expect(screen.getByLabelText("Message").props.value).toBe("Set up an automation that ");
 });

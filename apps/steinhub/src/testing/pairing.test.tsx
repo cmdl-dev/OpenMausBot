@@ -61,7 +61,7 @@ test("pairs with a typed address and six-digit code, stores the token, and opens
   });
   network.fetch = desktop.fetch;
 
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
 
   await fireEvent.press(await screen.findByText("Enter code manually"));
   await fireEvent.changeText(screen.getByLabelText("Pairing address"), "mac.local");
@@ -84,7 +84,7 @@ test("pairs with a typed address and six-digit code, stores the token, and opens
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   expect(desktop.calls.find((call) => call.path === "/api/events")?.headers.authorization).toBe("Bearer device-token-1");
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
-  expect(await screen.findByLabelText("Switch bot, Scout")).toBeTruthy();
+  expect(await screen.findByText("Scout")).toBeTruthy();
 });
 
 test("a refused code is explained, and the person enters a new one instead of resending it", async () => {
@@ -92,7 +92,7 @@ test("a refused code is explained, and the person enters a new one instead of re
     "POST /api/pair": jsonResponse(401, { error: "wrong code", code: "pairing_code_wrong" }),
   }).fetch;
 
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
   await fireEvent.press(await screen.findByText("Enter code manually"));
   await fireEvent.changeText(screen.getByLabelText("Pairing address"), "mac.local:8810");
   await fireEvent.changeText(screen.getByLabelText("Pairing code"), "000000");
@@ -112,7 +112,7 @@ test("a computer's 12-character code pairs with the computer itself", async () =
     "GET /api/events": streamResponse(pushStream()),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
   await fireEvent.press(await screen.findByText("Enter code manually"));
   await fireEvent.changeText(screen.getByLabelText("Pairing address"), "127.0.0.1:18799");
   await fireEvent.changeText(screen.getByLabelText("Pairing code"), "7kq2-m9xd-h4tp");
@@ -123,7 +123,7 @@ test("a computer's 12-character code pairs with the computer itself", async () =
 });
 
 test("pasting a server's pairing link into the address fills in both fields", async () => {
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/onboarding" });
   await fireEvent.press(await screen.findByText("Enter code manually"));
   await fireEvent.changeText(screen.getByLabelText("Pairing address"), "https://mac.tail1234.ts.net:16443/pair#code=7KQ2-M9XD-H4TP");
   expect(screen.getByLabelText("Pairing address").props.value).toBe("https://mac.tail1234.ts.net:16443");

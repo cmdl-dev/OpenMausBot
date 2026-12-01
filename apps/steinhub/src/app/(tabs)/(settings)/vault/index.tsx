@@ -33,7 +33,7 @@ export default function VaultScreen() {
   const add = () => router.push("/sheets/vault-add");
 
   return (
-    <Screen header={<PageTopBar leading="back" action={{ icon: Plus, label: "Add to Vault", onPress: add }} />}>
+    <Screen header={<PageTopBar leading="back" action={{ sf: "plus", label: "Add to Vault", onPress: add }} />}>
       <LargeTitle>Vault</LargeTitle>
       <Txt variant="subhead" tone="secondary" style={styles.intro}>
         Passwords, keys and cards your bots can use. They're encrypted on {world.host.name}, and bots never see them.

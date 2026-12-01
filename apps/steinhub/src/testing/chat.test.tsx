@@ -170,7 +170,7 @@ async function openChat(page: WireMessagePage = PAGE) {
     "POST /api/threads/t1/respond": jsonResponse(200, { ok: true }),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/chat/t1" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/chat/t1" });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   expect(await screen.findByText("Here's a draft at $2,450.")).toBeTruthy();
@@ -292,7 +292,7 @@ test("a send that failed in one chat leaves its error behind when the screen mov
     } satisfies WireMessagePage),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/chat/t1" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/chat/t1" });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   expect(await screen.findByText("Here's a draft at $2,450.")).toBeTruthy();
@@ -373,7 +373,7 @@ describe("a widget the computer drew, like the daily brief", () => {
       "POST /api/bots/b1/messages": jsonResponse(409, { error: "This was already answered." }),
     });
     network.fetch = desktop.fetch;
-    await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/chat/t1" });
+    await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/chat/t1" });
     await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
     await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
     await fireEvent.press(await screen.findByText("Dismiss McKnight, Riley M's email"));

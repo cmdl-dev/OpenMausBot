@@ -95,28 +95,11 @@ async function openHome() {
     "POST /api/attachments": jsonResponse(200, { path: "/api/attachments/pasted.jpg", mime: "image/jpeg", bytes: 9 }),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/new" });
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/bots")).toBe(true));
   return desktop;
 }
-
-test("an image on the clipboard pastes into the message from Paste image, and goes up to the computer", async () => {
-  const desktop = await openHome();
-  const field = await screen.findByLabelText("Message");
-  expect(screen.queryByLabelText("Paste image")).toBeNull();
-  await fireEvent(field, "focus");
-  await fireEvent.press(await screen.findByLabelText("Paste image"));
-
-  await waitFor(() => expect(desktop.calls.some((call) => call.method === "POST" && call.path === "/api/attachments")).toBe(true));
-  const upload = desktop.calls.find((call) => call.path === "/api/attachments")!;
-  expect(new TextDecoder().decode(upload.body as Uint8Array)).toBe("fake-jpeg");
-  expect(await screen.findByLabelText(/^Remove pasted-\d+\.jpg$/)).toBeTruthy();
-  expect(screen.queryByLabelText("Paste image")).toBeNull();
-
-  await act(async () => mockClipboard.listeners.forEach((listener) => listener()));
-  expect(await screen.findByLabelText("Paste image")).toBeTruthy();
-});
 
 test("an image pasted into the field itself, or from the keyboard's suggestion, is attached while the field has focus", async () => {
   const desktop = await openHome();

@@ -6,18 +6,18 @@ function DrawerWithoutAnimation() {
 }
 
 function render(initialUrl: string) {
-  return renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl });
+  return renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl });
 }
 
 test("the bot picker opens from the top bar and a pick starts a chat with that bot", async () => {
-  await render("/");
-  await fireEvent.press(screen.getByLabelText("Switch bot, MausBot"));
+  await render("/new");
+  await fireEvent.press(screen.getByLabelText("Choose a bot, now MausBot"));
   expect(screen).toHavePathname("/sheets/bot-picker");
   expect(await screen.findByText("Chat with")).toBeTruthy();
 
   await fireEvent.press(screen.getByText("Mobile App"));
-  expect(screen).toHavePathname("/");
-  expect(await screen.findByLabelText("Switch bot, Mobile App")).toBeTruthy();
+  expect(screen).toHavePathname("/new");
+  expect(await screen.findByLabelText("Choose a bot, now Mobile App")).toBeTruthy();
 });
 
 test("Manage bots in the picker opens the chosen bot's profile", async () => {

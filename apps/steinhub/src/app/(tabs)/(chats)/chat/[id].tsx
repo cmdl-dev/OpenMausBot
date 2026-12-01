@@ -12,7 +12,7 @@ import { Composer } from "@/components/composer";
 import { WidgetCard } from "@/components/widget";
 import { Markdown } from "@/components/markdown";
 import { MessageText } from "@/components/message-text";
-import { Screen } from "@/components/screen";
+import { FooterSpace, Screen } from "@/components/screen";
 import { SignInCard } from "@/components/sign-in-card";
 import { Badge, StatusDot } from "@/components/status";
 import { Txt } from "@/components/text";
@@ -115,7 +115,7 @@ function Thread({ id, target }: { id: string; target?: string }) {
 
   if (!thread || !bot) {
     return (
-      <Screen header={<ChatTopBar botName={bot?.name ?? world.host.name} right="new-chat" />}>
+      <Screen header={<ChatTopBar botName={bot?.name ?? world.host.name} />}>
         <Txt variant="subhead" tone="tertiary" style={styles.placeholder}>
           {loadError ?? (live && !loaded ? "Loading…" : "This conversation isn't on the computer any more.")}
         </Txt>
@@ -126,11 +126,12 @@ function Thread({ id, target }: { id: string; target?: string }) {
   return (
     <Screen
       scroll={false}
+      floatingFooter
       header={
         <ChatTopBar
           botName={bot.name}
           subtitle={thread.title}
-          right="new-chat"
+         
           onPressTitle={() => router.navigate({ pathname: "/bot/[id]", params: { id: bot.id } })}
         />
       }
@@ -199,6 +200,7 @@ function Thread({ id, target }: { id: string; target?: string }) {
               </View>
             ))
           )}
+          <FooterSpace />
         </ScrollView>
         {scrolledUp ? (
           <View style={styles.toBottom}>

@@ -53,7 +53,7 @@ test("Model opens the computer's engines, and a pick changes the bot's model", a
   secureValues.set("steinhub.demo", "off");
   secureValues.set("steinhub.session", JSON.stringify(SESSION));
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/bot/b1" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/bot/b1" });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
 

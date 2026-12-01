@@ -1,16 +1,16 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import Constants from "expo-constants";
-import { router } from "expo-router";
-import { Inbox, Keyboard, MessageSquare, Monitor, QrCode, Zap, ChevronLeft, X, type LucideIcon } from "lucide-react-native";
+import { router, Stack } from "expo-router";
+import { Inbox, Keyboard, MessageSquare, Monitor, QrCode, Zap, type LucideIcon } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { asDesktopError, problemText } from "@/api/errors";
 import { readManualPairing, readPairingLink, readServerPairingLink, type PairingInvite } from "@/api/pairing";
 import { Button } from "@/components/button";
-import { IconButton } from "@/components/icon-button";
 import { Screen } from "@/components/screen";
 import { SteinHubMark } from "@/components/steinhub-mark";
 import { Txt } from "@/components/text";
+import { HeaderButtons, type HeaderButton } from "@/components/top-bar";
 import { useConnection } from "@/state/connection";
 import { host } from "@/sample/world";
 import { colors, radius, size, space, type } from "@/theme";
@@ -40,7 +40,18 @@ function inviteName(invite: PairingInvite): string {
   }
 }
 
-export default function OnboardingScreen() {
+function OnboardingBar({ title, back, close, nativeBack }: { title: string; back: HeaderButton | null; close: HeaderButton | null; nativeBack: boolean }) {
+  return (
+    <>
+      <Stack.Screen options={{ title, headerBackVisible: nativeBack }} />
+      <HeaderButtons placement="left" buttons={back ? [back] : []} />
+      <HeaderButtons placement="right" buttons={close ? [close] : []} />
+    </>
+  );
+}
+
+/** Pushed into Settings, pairing another computer keeps the tab bar and goes back natively instead of closing. */
+export default function OnboardingScreen({ inSettings = false }: { inSettings?: boolean }) {
   const connection = useConnection();
   const [step, setStep] = useState<Step>("welcome");
   const [invite, setInvite] = useState<PairingInvite | null>(null);
@@ -64,11 +75,12 @@ export default function OnboardingScreen() {
     <Screen
       scroll={false}
       header={
-        <View style={styles.bar}>
-          {back ? <IconButton icon={step === "scan" ? X : ChevronLeft} label="Back" onPress={back} /> : <View style={styles.spacer} />}
-          <Txt variant="headline">{step === "scan" ? "Scan code" : step === "code" ? "Enter code" : step === "confirm" ? "Confirm pairing" : ""}</Txt>
-          {canClose && step === "welcome" ? <IconButton icon={X} label="Close" onPress={close} /> : <View style={styles.spacer} />}
-        </View>
+        <OnboardingBar
+          title={step === "scan" ? "Scan code" : step === "code" ? "Enter code" : step === "confirm" ? "Confirm pairing" : ""}
+          back={back ? { sf: step === "scan" ? "xmark" : "chevron.left", label: "Back", onPress: back } : null}
+          close={canClose && !inSettings && step === "welcome" ? { sf: "xmark", label: "Close", onPress: close } : null}
+          nativeBack={inSettings && step === "welcome"}
+        />
       }
     >
       {step === "welcome" ? <Welcome onScan={() => setStep("scan")} onCode={() => setStep("code")} /> : null}
@@ -368,8 +380,6 @@ function Confirm({
 const CORNER = 28;
 
 const styles = StyleSheet.create({
-  bar: { height: size.topbar, paddingHorizontal: space[2], flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  spacer: { width: size.tap },
   fill: { flex: 1 },
   body: { flex: 1, paddingHorizontal: space[4], paddingBottom: space[4], justifyContent: "space-between", gap: space[4] },
   hero: { flex: 1, alignItems: "center", justifyContent: "center", gap: space[3] },

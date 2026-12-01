@@ -97,7 +97,7 @@ async function openApp(url: string, message: WireMessage = signInMessage()) {
     "POST /api/bots/b1/sign-in-cards/s1/cancel": jsonResponse(200, { ok: true }),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: url });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: url });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   return { desktop, browser };

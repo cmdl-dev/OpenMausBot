@@ -120,8 +120,8 @@ don't have it.
 | Onboarding: welcome, scan QR, typed code, confirm | **Live** | `POST /api/pair` |
 | Home: bots, greeting, new chat | **Live** (no person's name; see gaps) | `GET /api/bots`, `GET /api/instances` (model labels), `POST /api/bots/:id/tasks`, `POST /api/bots/:id/messages` |
 | Composer: attach (Camera, Photos, Files) and dictation | **Live** for attachments: `POST /api/attachments` (photos) and `POST /api/files?name=` (files) as raw bytes, then `<attached-image/>` / `<attached-file/>` tags in the message, as the desktop composer writes them. Dictation runs on the phone (`expo-speech-recognition`, on-device when the phone supports it) and only fills in the message field. | |
-| Drawer bot menu: new thread, new folder (name, emoji), pin, mark as read, copy conversation ID, delete | **Live** | `POST /api/bots/:id/tasks` (`projectId`), `POST /api/bots/:id/projects`, `PATCH /api/bots/:id {pinned}`, `POST /api/bots/:id/read`, `DELETE /api/bots/:id` |
-| Bot picker, drawer bots (in the computer's sidebar sections, each drawn as its mascot or picture) and recent threads | **Live** | `GET /api/bots` (`sections`), `GET /api/attachments/:file` (pictures), `bot` / `bot.deleted` / `bots.order` / `sections` frames |
+| Bot menu (chats list): new thread, new folder (name, emoji), pin, mark as read, copy conversation ID, delete | **Live** | `POST /api/bots/:id/tasks` (`projectId`), `POST /api/bots/:id/projects`, `PATCH /api/bots/:id {pinned}`, `POST /api/bots/:id/read`, `DELETE /api/bots/:id` |
+| Bot picker, chats-list bots (in the computer's sidebar sections, each drawn as its mascot or picture) and recent threads | **Live** | `GET /api/bots` (`sections`), `GET /api/attachments/:file` (pictures), `bot` / `bot.deleted` / `bots.order` / `sections` frames |
 | Chat thread: history (Markdown through `react-native-enriched-markdown`, hand-off chips with their replies), send, streamed reply, Stop | **Live** | `GET /api/threads/:id/messages`, `POST /api/bots/:id/messages`, `POST /api/bots/:id/interrupt`, `message` / `message.patch` / `runtime` (`content.delta`) frames |
 | Chat approval and question cards | **Live** | `POST /api/threads/:id/respond` `{requestId, behavior: allow, deny or answer}` |
 | Chat widget cards (the daily brief, a bot's `show_widget` forms and lists): text, rows, fields and buttons drawn natively | **Live**. A link opens in the phone's browser and Open opens that chat on the phone; every other button is a press the computer answers | `POST /api/bots/:id/messages` `{threadId, sendId, widgetAction: {messageId, ref, rev, values?}}` |
@@ -134,7 +134,7 @@ don't have it.
 | Bot profile | **Live** header, model, Browser and threads; New chat starts one with that bot | `GET /api/bots` |
 | Memory: the bot's MEMORY.md, its topic notes and daily notes, read-only | **Live** from a server the phone paired with directly; the desktop companion refuses it, and the screen says so | `GET /api/bots/:id/memory`, `GET /api/bots/:id/memory/file?path=` |
 | Inbox: lines, Approve and Deny on approval cards, Mark all as read, open a line's conversation | **Live** from a server the phone paired with directly, read again on `notify` frames and when the screen shows. **Sample data**, with a note and nothing to press, from a computer that serves none (the desktop companion) | `GET /api/inbox`, `POST /api/inbox/read-all`, `POST /api/threads/:id/respond` |
-| Drawer search | **Live**: filters the conversations already loaded by title and bot name | none |
+| Chats search | **Live**: filters the conversations already loaded by title and bot name | none |
 | New automation | **Live**: a new chat with the Chief of Staff, drafted "Set up an automation that " | `POST /api/bots/:id/messages` |
 | Other computers | Sample, with a note | none (see gaps) |
 
@@ -161,7 +161,7 @@ These are proposals. Nothing here changes desktop or server code.
    that device, just as the proxy already answers `/api/companion/endpoints`
    itself.
 4. **Who the person is.** No phone route returns the profile name, so Home
-   greets without a name and the drawer footer shows the computer. Proposal:
+   greets without a name. Proposal:
    add `profileName` to `CompanionEndpointsSnapshot`. The companion already
    reads that name for its own display name.
 5. **Missing protocol types.** `POST /api/bots/:id/messages`
@@ -195,7 +195,7 @@ These are proposals. Nothing here changes desktop or server code.
    routines only.
 
 The phone could already use these, but this phase doesn't wire them:
-`GET /api/search` (searching message text, beyond the drawer's titles),
+`GET /api/search` (searching message text, beyond the chats list's titles),
 `GET /api/bots/:id/skills` (bot profile), `POST /api/routines` (an automation
 form), `PUT /api/push/device` (push alerts, which need APNs and FCM
 credentials), and secret and connector cards. Settings shows nothing

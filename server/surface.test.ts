@@ -8,6 +8,7 @@ import {
   computerToolsRefusal,
   handoffUsesOwnCloud,
   isHandedWork,
+  lentComputerIsNotLocal,
   openBrowserBeside,
   ownCloudStateWithin,
   parseSurface,
@@ -388,11 +389,30 @@ describe("surfacePrompt", () => {
     }
   });
 
+  // A self-hosted server on another machine, the person's Mac lent to it with its screen: "use my computer" sent the bot
+  // to select_computer's this computer, the server itself, which has no desktop, and it never tried shared_computer.
+  it("tells a self-hosted server's bots their lent computer is reached through shared_computer", () => {
+    const lent = [{ name: "STUDIO-MAC", platform: "darwin" as const }];
+    for (const { mounted, opts } of shapes) {
+      const text = surfacePrompt(mounted, { ...opts, ownComputer: lent });
+      const where = JSON.stringify({ mounted, opts });
+      expect(text, where).toContain("Their Mac (STUDIO-MAC) is reached only through shared_computer, never select_computer");
+      expect(text, where).not.toContain("Everything you do on screen happens");
+      expect(text, where).not.toContain("this computer is the user's host");
+      if (mounted.computer || mounted.browser) expect(text, where).toContain("this computer is the machine this server runs on");
+    }
+  });
+
+  it("answers select_computer's this computer with the lent computer's way in", () => {
+    expect(lentComputerIsNotLocal([{ name: "STUDIO-MAC", platform: "darwin" }])).toBe(
+      "This computer is the machine this server runs on, not their Mac (STUDIO-MAC). Their Mac (STUDIO-MAC) is reached only through shared_computer: call list_shared_computers for its computer_id, then shared_computer (computer_tools, then computer_call) for its apps and screen.");
+  });
+
   it("leaves every other server's paragraph exactly as it was", () => {
     for (const { mounted, opts } of shapes) {
       expect(surfacePrompt(mounted, { ...opts, cloudHome: false })).toBe(surfacePrompt(mounted, opts));
-      // Lending to a desktop server names no Cloud: its own computer is "this computer".
-      expect(surfacePrompt(mounted, { ...opts, ownComputer: [{ name: "OFFICE-PC", platform: "win32" }] })).toBe(surfacePrompt(mounted, opts));
+      // Nothing lent to a self-hosted server: no computer of theirs to name.
+      expect(surfacePrompt(mounted, { ...opts, ownComputer: [] })).toBe(surfacePrompt(mounted, opts));
     }
     expect(surfacePrompt({ computer: "cloud", browser: true }, { canSelect: true }))
       .toContain("this computer is the user's host, Local VM is an isolated desktop, the cloud computer is remote");

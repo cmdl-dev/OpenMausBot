@@ -18,6 +18,9 @@ import {
   type WidgetPress,
   type MemoryDocReply,
   type MemoryReply,
+  type TemplateAdded,
+  type TemplateCatalog,
+  type TemplateDocument,
 } from "@/api/client";
 import { asDesktopError, type DesktopError } from "@/api/errors";
 import { startLiveEvents, type LiveEvents, type LinkState } from "@/api/live-events";
@@ -68,6 +71,19 @@ export interface Connection {
   setModel(botId: string, selection: { instanceId: string; model: string }): Promise<void>;
   markRead(botId: string, threadId: string): Promise<void>;
   deleteBot(botId: string): Promise<void>;
+  /** A bot made from the computer's New bot defaults. Resolves to its id. */
+  createBot(name?: string): Promise<string>;
+  /** A department: a sidebar section on the computer, with these bots moved into it. */
+  createDepartment(name: string, botIds: string[]): Promise<void>;
+  /** A group chat with these bots; a member answers each message. Resolves to its conversation. */
+  createGroup(group: { name?: string; memberIds: string[]; section?: string }): Promise<string>;
+  sendGroup(groupId: string, threadId: string, text: string): Promise<void>;
+  stopGroup(groupId: string, threadId: string): Promise<void>;
+  /** The team library's templates, read by the computer from GitHub. */
+  templates(): Promise<TemplateCatalog>;
+  template(slug: string): Promise<TemplateDocument>;
+  /** Adds a template's bots, in a new department named after it. */
+  addTemplate(document: TemplateDocument): Promise<TemplateAdded>;
   /** An `/api/attachments/…` path as an image source on the paired computer, with this device's token. */
   attachmentSource(path: string): { uri: string; headers: Record<string, string> } | null;
   runRoutine(routineId: string): Promise<void>;
@@ -513,6 +529,71 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     [mode, session],
   );
 
+  const createBot = useCallback(
+    async (name?: string) => {
+      const reply = await client().createBot(name ? { name } : {});
+      dispatch({ type: "frame", frame: { kind: "bot", bot: reply.bot } });
+      return reply.bot.id;
+    },
+    [client],
+  );
+
+  const createDepartment = useCallback(
+    async (name: string, botIds: string[]) => {
+      const reply = await client().createDepartment({ name, botIds });
+      dispatch({ type: "frame", frame: { kind: "sections", sections: reply.sections } });
+      for (const bot of reply.bots ?? []) dispatch({ type: "frame", frame: { kind: "bot", bot } });
+    },
+    [client],
+  );
+
+  const createGroup = useCallback(
+    async (group: { name?: string; memberIds: string[]; section?: string }) => {
+      const reply = await client().createGroup({ ...group, setup: { bulletin: "", defaultResponder: { kind: "auto" } } });
+      dispatch({ type: "frame", frame: { kind: "group", group: reply.group } });
+      loadedThreads.current.add(reply.group.threadId);
+      dispatch({ type: "page", threadId: reply.group.threadId, page: { messages: [], activeLeafId: null } });
+      return reply.group.threadId;
+    },
+    [client],
+  );
+
+  const sendGroup = useCallback(
+    async (groupId: string, threadId: string, text: string) => {
+      loadedThreads.current.add(threadId);
+      const sendId = Crypto.randomUUID();
+      dispatch({ type: "sending", threadId, send: { sendId, text } });
+      try {
+        const reply = await client().sendGroup(groupId, { text, threadId, sendId, mode: "chat" });
+        if (reply.message) dispatch({ type: "message", threadId: reply.threadId ?? threadId, message: reply.message });
+      } catch (error) {
+        dispatch({ type: "sendFailed", threadId, sendId });
+        throw asDesktopError(error);
+      }
+    },
+    [client],
+  );
+
+  const stopGroup = useCallback(
+    async (groupId: string, threadId: string) => {
+      await client().interruptGroup(groupId, threadId);
+    },
+    [client],
+  );
+
+  const templates = useCallback(() => client().templates(), [client]);
+  const template = useCallback((slug: string) => client().template(slug), [client]);
+
+  const addTemplate = useCallback(
+    async (document: TemplateDocument) => {
+      const reply = await client().addTemplate(document);
+      for (const bot of reply.bots ?? []) dispatch({ type: "frame", frame: { kind: "bot", bot } });
+      for (const group of reply.groups ?? []) dispatch({ type: "frame", frame: { kind: "group", group } });
+      return reply;
+    },
+    [client],
+  );
+
   const value = useMemo<Connection>(
     () => ({
       mode,
@@ -545,6 +626,14 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
       setModel,
       markRead,
       deleteBot,
+      createBot,
+      createDepartment,
+      createGroup,
+      sendGroup,
+      stopGroup,
+      templates,
+      template,
+      addTemplate,
       refreshInbox,
       markInboxRead,
       memory,
@@ -584,6 +673,14 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
       setModel,
       markRead,
       deleteBot,
+      createBot,
+      createDepartment,
+      createGroup,
+      sendGroup,
+      stopGroup,
+      templates,
+      template,
+      addTemplate,
       refreshInbox,
       markInboxRead,
       memory,

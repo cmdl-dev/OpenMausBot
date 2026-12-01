@@ -2,8 +2,9 @@ import { router } from "expo-router";
 import { ChatsList } from "@/components/chats-list";
 import { useChrome } from "@/components/chrome";
 import { Screen } from "@/components/screen";
-import { useListSearch } from "@/components/side-list";
-import { LargeTitle, PageTopBar } from "@/components/top-bar";
+import { ListHeading, useListSearch } from "@/components/side-list";
+import { PageTopBar } from "@/components/top-bar";
+import { CreateMenuButton } from "@/components/create-menu";
 import NewChatScreen from "./new";
 
 export default function ChatsHome() {
@@ -17,8 +18,8 @@ function ChatsListScreen() {
     <Screen
       header={
         <>
-          <PageTopBar leading="menu" search />
-          <LargeTitle>SteinHub</LargeTitle>
+          <PageTopBar leading="menu" title="" search />
+          <ListHeading title="SteinHub" accessory={<CreateMenuButton />} />
         </>
       }
     >

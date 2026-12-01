@@ -71,6 +71,9 @@ export default function RootLayout() {
               <Stack.Screen name="sheets/bot-picker" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/bot-menu" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/new-folder" options={sheetScreenOptions} />
+              <Stack.Screen name="sheets/create" options={sheetScreenOptions} />
+              <Stack.Screen name="sheets/new-group" options={sheetScreenOptions} />
+              <Stack.Screen name="sheets/new-department" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/model" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/vault-add" options={sheetScreenOptions} />
               <Stack.Screen name="sheets/vault-item" options={sheetScreenOptions} />

@@ -134,7 +134,10 @@ don't have it.
 | Bot profile | **Live** header, model, Browser and threads; New chat starts one with that bot | `GET /api/bots` |
 | Memory: the bot's MEMORY.md, its topic notes and daily notes, read-only | **Live** from a server the phone paired with directly; the desktop companion refuses it, and the screen says so | `GET /api/bots/:id/memory`, `GET /api/bots/:id/memory/file?path=` |
 | Inbox: lines, Approve and Deny on approval cards, Mark all as read, open a line's conversation | **Live** from a server the phone paired with directly, read again on `notify` frames and when the screen shows. **Sample data**, with a note and nothing to press, from a computer that serves none (the desktop companion) | `GET /api/inbox`, `POST /api/inbox/read-all`, `POST /api/threads/:id/respond` |
-| Chats search | **Live**: filters the conversations already loaded by title and bot name | none |
+| Chats search | **Live**: filters the conversations and group chats already loaded by title and bot name | none |
+| The … menu beside SteinHub: New Bot, New group chat, Create department, Templates (the desktop's + menu, less New chat, which has its own button) | **Live**. New Bot takes the computer's New bot defaults and opens a new chat with it | `POST /api/bots {}`, `POST /api/groups {memberIds, name?, section?, setup: {bulletin: "", defaultResponder: {kind: "auto"}}}`, `POST /api/sidebar-sections {name, botIds}` |
+| Group chats: listed under Group chats, opened as a chat whose replies show the member who wrote them; send and Stop | **Live** | `GET /api/bots` (`groups`), `GET /api/threads/:threadId/messages`, `POST /api/groups/:id/messages {text, threadId, sendId, mode: "chat"}`, `POST /api/groups/:id/interrupt {threadId}`, `group` / `group.deleted` / `groups.order` frames |
+| Templates: the team library's catalog, a template's bots, Add | **Live**. The computer reads the catalog from GitHub, so it needs the internet; Add makes the bots in a new department, as the desktop does | `GET /api/team-library/catalog`, `GET /api/team-library/teams/:slug`, `POST /api/teams/import?mode=add` (the template, unchanged) |
 | New automation | **Live**: a new chat with the Chief of Staff, drafted "Set up an automation that " | `POST /api/bots/:id/messages` |
 | Other computers | Sample, with a note | none (see gaps) |
 

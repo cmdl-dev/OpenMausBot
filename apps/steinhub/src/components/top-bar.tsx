@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useListColumn, useNewChatHref } from "@/components/chrome";
 import { useKeyboardHeight } from "@/components/screen";
+import { Slide } from "@/components/sliding-column";
 import { useListSearch } from "@/components/side-list";
 import { Txt } from "@/components/text";
 import { columnButtons, type ColumnButton } from "@/state/column-buttons";
@@ -123,18 +124,19 @@ export function ChatTopBar({ botName, subtitle, onPressTitle }: ChatTopBarProps)
       />
       <HeaderButtons placement="right" buttons={right} />
       {column ? (
-        <View style={styles.inlineTitle}>
+        <Slide share={1} style={styles.inlineTitle}>
           <ListToggle />
           {title}
-        </View>
+        </Slide>
       ) : null}
     </>
   );
 }
 
 export interface PageTopBarProps {
-  /** "dismiss" closes a full-screen modal, which has no back button of its own. */
-  leading: "menu" | "back" | "dismiss";
+  /** "dismiss" closes a full-screen modal, which has no back button of its own. "exit" is a page outside the list beside
+   * it, so it keeps a Back button even unfolded, where pages in that list need none. */
+  leading: "menu" | "back" | "dismiss" | "exit";
   title?: string;
   action?: HeaderButton;
   /** The page lists what the native search filters, as the chats list and the Settings headings do. */
@@ -143,13 +145,13 @@ export interface PageTopBarProps {
 
 export function PageTopBar({ leading, title, action, search }: PageTopBarProps) {
   const column = useListColumn();
-  const left = leading === "dismiss" ? [{ sf: "chevron.left" as const, label: "Back", onPress: dismiss }] : [];
+  const left = leading === "dismiss" || leading === "exit" ? [{ sf: "chevron.left" as const, label: "Back", onPress: dismiss }] : [];
   const searchable = Boolean(search) || (column !== null && leading !== "dismiss");
   const rightButtons = useRightButtons(searchable, action);
   const right = leading === "dismiss" ? (action ? [action] : []) : rightButtons;
   return (
     <>
-      <Stack.Screen options={title ? { title } : {}} />
+      <Stack.Screen options={{ ...(title === undefined ? {} : { title }), ...(leading === "exit" ? { headerBackVisible: false } : {}) }} />
       <HeaderButtons placement="left" buttons={left} />
       <HeaderButtons placement="right" buttons={right} />
     </>
@@ -162,12 +164,12 @@ export function LargeTitle({ children }: { children: string }) {
   return (
     <>
       <Stack.Screen options={{ title: "", headerLargeTitle: false }} />
-      <View style={styles.largeTitleRow}>
+      <Slide share={1} style={styles.largeTitleRow}>
         <ListToggle />
         <Txt variant="display" numberOfLines={1} style={styles.shrink}>
           {children}
         </Txt>
-      </View>
+      </Slide>
     </>
   );
 }

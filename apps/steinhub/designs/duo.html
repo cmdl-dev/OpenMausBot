@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SteinHub on iPhone Duo</title>
+<style>
+:root{
+  --k-bg:#000;--k-raised:#0A0A0A;--k-s1:#151515;--k-s2:#1F1F1F;--k-s3:#2A2A2A;--k-b:#242424;--k-bs:#333;
+  --k-t:#fff;--k-t2:#A1A1A1;--k-t3:#6B6B6B;--k-ok:#3DD68C;--k-warn:#F5B544;--k-bad:#FF5C5C;--k-info:#6CA8FF;
+}
+body{margin:0;font-family:var(--font-sans,-apple-system,system-ui,sans-serif)}
+.intro{font-size:13px;line-height:1.5;margin:0 0 20px}
+.intro p{margin:0 0 6px}
+.intro ul{margin:4px 0 8px;padding-left:18px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted-foreground,#888)}
+.legend i{display:inline-block;width:14px;height:10px;vertical-align:-1px;margin-right:5px}
+.lg-keep{background:repeating-linear-gradient(135deg,rgba(128,128,128,.35) 0 3px,transparent 3px 6px);border:1px dashed rgba(128,128,128,.6)}
+.lg-fold{border-top:1px dashed #6CA8FF;height:0!important;margin-bottom:3px}
+section{margin:0 0 28px}
+section h3{font-size:15px;margin:0 0 4px;font-weight:600}
+section h3 b{color:var(--muted-foreground,#888);font-weight:500;margin-right:6px}
+section ul{margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.45;color:var(--muted-foreground,#888)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-foreground,#888);margin:30px 0 12px;font-weight:600}
+.pair{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;padding-bottom:2px}
+.cap{font-size:11px;color:var(--muted-foreground,#888);margin-top:5px}
+.sc{flex:none;overflow:hidden}
+
+.ph{position:relative;overflow:hidden;background:var(--k-bg);color:var(--k-t);font:16px/24px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;border:3px solid #3a3a3a;box-sizing:border-box}
+.ph.c{width:466px;height:678px;border-radius:48px}
+.ph.o{width:951px;height:669px;border-radius:40px}
+.ph svg{flex:none}
+.app{position:absolute;top:0;left:0;bottom:0;display:flex;flex-direction:column}
+.ph.c>.app{right:68px}
+.ph.o>.app{right:48px}
+.row{display:flex;flex:1;min-height:0}
+.keep{position:absolute;top:0;right:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px);border-left:1px dashed rgba(255,255,255,.14)}
+.ph.c>.keep{width:68px;height:118px;bottom:auto;border-left:0}.ph.o>.keep{width:48px}
+.ph.c .st{right:12px}
+.st{position:absolute;top:14px;right:5px;width:44px;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:9}
+.cam{width:34px;height:34px;border-radius:50%;background:#050505;box-shadow:0 0 0 1px #262626}
+.tm{font:600 13px/16px -apple-system,system-ui,sans-serif}
+.fold{position:absolute;left:0;right:0;top:333px;border-top:1px dashed rgba(108,168,255,.55);z-index:9;pointer-events:none}
+
+.bar{height:52px;display:flex;align-items:center;padding:6px 6px 0;flex:none;box-sizing:content-box}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.ib .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--k-bad)}
+.bt{flex:1;text-align:center;font:600 17px/22px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+.bt span{display:inline-flex;align-items:center;gap:4px}
+.bt small{font:400 12px/16px -apple-system,system-ui,sans-serif;color:var(--k-t2)}
+.col{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.body{flex:1;min-height:0;overflow:hidden;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.mid{max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+.greet{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.greet h1{font:600 30px/36px -apple-system,system-ui,sans-serif;letter-spacing:-.02em;margin:10px 0 2px}
+.greet .s{color:var(--k-t2);font-size:15px}
+.chips{display:flex;gap:8px;padding:0 12px 8px;overflow:hidden;flex:none}
+.chips.fade{mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.chips.wrap{flex-wrap:wrap;justify-content:center}
+.chip{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--k-s2);border:1px solid var(--k-b);font:500 14px/20px -apple-system,system-ui,sans-serif;white-space:nowrap;flex:none;box-sizing:border-box}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+.chip em{font-style:normal;color:var(--k-t3)}
+.comp{display:flex;align-items:center;gap:10px;height:56px;margin:0 12px 16px;padding:0 6px 0 16px;border-radius:999px;background:rgba(44,44,46,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 28px rgba(0,0,0,.45);color:var(--k-t3);font-size:15px;flex:none;box-sizing:border-box}
+.comp .p{flex:1}
+.send{width:40px;height:40px;border-radius:50%;background:var(--k-s3);display:flex;align-items:center;justify-content:center}
+
+.glass{background:rgba(44,44,46,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.rail{position:absolute;bottom:16px;right:-62px;width:56px;border-radius:28px;display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:4px;box-sizing:border-box;z-index:6}
+.fb.nc{position:absolute;right:-62px;bottom:226px;z-index:6}
+.tool{position:absolute;right:-62px;top:126px;display:flex;flex-direction:column;gap:10px;z-index:6}
+.fb{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;box-sizing:border-box}
+.fb .dot{position:absolute;top:13px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--k-bad)}
+.hdr{padding:16px 16px 10px;flex:none;display:flex;flex-direction:column;align-items:flex-start}
+.hdr span{font:600 22px/28px -apple-system,system-ui,sans-serif;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:4px}
+.hdr small{font:400 14px/18px -apple-system,system-ui,sans-serif;color:var(--k-t2)}
+.rail .sep2{width:28px;height:1px;background:var(--k-b);margin:4px 0}
+.ph.o.rr>.app{right:68px}
+.ph.o.rr>.keep{width:68px;height:118px;bottom:auto;border-left:0}
+.ph.o.rr .st{right:12px}
+.ri{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--k-t2);position:relative}
+.ri.on{background:rgba(255,255,255,.16);color:var(--k-t)}
+.ri .n{position:absolute;top:3px;right:1px;min-width:16px;height:16px;border-radius:8px;background:var(--k-bad);font:600 10px/16px -apple-system,system-ui;color:#fff;text-align:center;padding:0 4px;box-sizing:border-box}
+.me{width:34px;height:34px;border-radius:50%;background:var(--k-s3);font:600 12px/34px -apple-system,system-ui;text-align:center;color:var(--k-t)}
+.list{width:300px;flex:none;border-right:1px solid var(--k-b);display:flex;flex-direction:column;overflow:hidden}
+.lh{padding:16px 12px 8px 16px;font:600 24px/30px -apple-system,system-ui,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;flex:none}
+.lh .bk{display:flex;align-items:center;gap:4px;font:500 15px/20px -apple-system,system-ui;color:var(--k-t2)}
+.search{margin:0 12px 6px;height:38px;border-radius:12px;background:var(--k-s2);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--k-t3);font-size:15px;flex:none}
+.ov{font:600 11px/14px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--k-t2);padding:14px 16px 6px;flex:none}
+.li{display:flex;gap:10px;align-items:center;padding:8px 10px;margin:0 6px;border-radius:12px;flex:none}
+.li.on{background:var(--k-s2)}
+.tx{flex:1;min-width:0}
+.t1{font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;line-height:18px;color:var(--k-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2{font-size:12px;color:var(--k-t3);flex:none;align-self:flex-start;margin-top:2px}
+.av{flex:none;display:flex;align-items:center;justify-content:center}
+.grp{background:var(--k-s1);border:1px solid var(--k-b);border-radius:16px;overflow:hidden;flex:none}
+.rw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--k-b);font-size:16px;line-height:22px}
+.rw:first-child{border-top:0}
+.rw .v{margin-left:auto;color:var(--k-t2);font-size:15px;display:flex;align-items:center;gap:4px;flex:none}
+.rw .s{display:block;font-size:13px;line-height:18px;color:var(--k-t2)}
+.ttl{font:600 30px/36px -apple-system,system-ui,sans-serif;letter-spacing:-.02em;padding:2px 16px 10px;flex:none}
+.dsc{font-size:14px;line-height:20px;color:var(--k-t2);padding:0 16px;flex:none}
+.btn{height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px/20px -apple-system,system-ui,sans-serif;padding:0 18px;flex:1;box-sizing:border-box}
+.btn.p{background:#fff;color:#000}.btn.s{background:var(--k-s2);color:#fff}.btn.sm{height:34px;flex:none;padding:0 14px;font-size:14px}
+.btns{display:flex;gap:10px}
+.bdg{font:500 12px/16px -apple-system,system-ui,sans-serif;padding:3px 8px;border-radius:8px;flex:none;display:inline-block}
+.b-warn{background:rgba(245,181,68,.12);color:var(--k-warn)}.b-bad{background:rgba(255,92,92,.12);color:var(--k-bad)}.b-ok{background:rgba(61,214,140,.12);color:var(--k-ok)}.b-n{background:var(--k-s2);color:var(--k-t2)}
+.dt{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.tg{width:51px;height:31px;border-radius:999px;background:var(--k-s3);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff}
+.tg.on{background:var(--k-ok)}.tg.on::after{left:22px}
+.ub{align-self:flex-end;background:var(--k-s2);border-radius:20px;padding:10px 14px;max-width:78%;font-size:16px;line-height:22px}
+.bot{display:flex;align-items:center;gap:8px;font:600 14px/20px -apple-system,system-ui}
+.bot em{font-style:normal;font-weight:400;color:var(--k-t3);font-size:12px}
+.p{margin:0;font-size:16px;line-height:24px}
+.card{border:1px solid rgba(245,181,68,.35);background:#0f0c06;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;flex:none}
+.card h4{margin:0;font:600 17px/22px -apple-system,system-ui}
+.mail{background:var(--k-s1);border:1px solid var(--k-b);border-radius:12px;padding:10px 12px;font-size:13px;line-height:19px;color:var(--k-t2)}
+.mail b{display:inline-block;width:56px;font-weight:400;color:var(--k-t3)}
+.mail p{margin:6px 0 0;color:var(--k-t2)}
+.bar2{height:6px;border-radius:3px;background:var(--k-s3);overflow:hidden}
+.bar2 i{display:block;height:100%;background:#fff;border-radius:3px}
+.stat{flex:1;font-size:12px;color:var(--k-t2)}
+.stat .h{display:flex;justify-content:space-between;margin-bottom:5px}
+.stat .h b{color:var(--k-t);font-weight:500}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:7}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--k-raised);border-radius:24px 24px 0 0;z-index:8;box-shadow:0 -8px 32px rgba(0,0,0,.5);padding:8px 0 18px;display:flex;flex-direction:column}
+.hd{width:36px;height:5px;border-radius:3px;background:var(--k-s3);margin:0 auto 10px;flex:none}
+.shh{font:600 17px/22px -apple-system,system-ui;padding:2px 20px 2px;display:flex;justify-content:space-between;align-items:baseline}
+.shh small{font:400 13px/18px -apple-system,system-ui;color:var(--k-t3)}
+.shs{font-size:13px;line-height:18px;color:var(--k-t2);padding:2px 20px 8px}
+.pop{position:absolute;z-index:8;background:var(--k-raised);border:1px solid var(--k-bs);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.7);padding:8px 0;display:flex;flex-direction:column}
+.mi{display:flex;align-items:center;gap:12px;padding:9px 16px;font-size:15px;line-height:20px}
+.mi.red{color:var(--k-bad)}
+.sep{height:1px;background:var(--k-b);margin:5px 0}
+.kb{background:#1c1c1e;padding:8px 5px 12px;display:flex;flex-direction:column;gap:9px;flex:none;border-top:1px solid #2a2a2a}
+.kb .r{display:flex;gap:6px;justify-content:center}
+.kb .k{height:40px;flex:1;max-width:44px;background:#48484a;border-radius:7px;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.kb.w .k{max-width:72px;height:44px}
+.kb .k.x{max-width:none;background:#2c2c2e;font-size:14px}
+.fld{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.body>.fld{flex:none}
+.fld label{font-size:13px;color:var(--k-t2)}
+.fld div{height:44px;border-radius:12px;background:var(--k-s2);border:1px solid var(--k-b);padding:0 12px;display:flex;align-items:center;color:var(--k-t3);font-size:15px}
+.fld div.f{border-color:#fff;color:var(--k-t)}
+.page{flex:1;background:#fafafa;color:#111;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px;min-height:0}
+.page .in{width:62%;height:30px;border:1px solid #ccc;border-radius:6px;background:#fff}
+.page .gb{width:62%;height:32px;border-radius:6px;background:#1f883d}
+.md{font-size:15px;line-height:23px;color:var(--k-t)}
+.md h5{font:600 20px/26px -apple-system,system-ui;margin:0 0 8px}
+.md h6{font:600 15px/20px -apple-system,system-ui;margin:14px 0 4px;color:var(--k-t2);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.md ul{margin:0;padding-left:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--k-s1);border:1px solid var(--k-b);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ic{width:36px;height:36px;border-radius:10px;background:var(--k-s2);display:flex;align-items:center;justify-content:center}
+.qr{width:220px;height:220px;border-radius:24px;border:2px solid rgba(255,255,255,.7);position:relative;background:radial-gradient(circle at 50% 50%,#151515,#050505)}
+.qr{border:0;background:#0d0d0d}
+.qr svg{position:absolute;inset:0}
+.step{display:flex;gap:10px;align-items:center;font-size:15px}
+.step i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--k-s2);font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--k-t2)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <p><b>The plan.</b> One app, two layouts picked by window width, not by device. Folded (466 pt wide) keeps today's phone hierarchy. Unfolded (951 × 669 pt) shows one more level of it, following Apple's iPhone Duo guidance. Both run on the same screens and routes, so opening or closing the phone mid-task lands on the same place.</p>
+  <ul>
+    <li><b>Both poses, iOS 27 style:</b> on the Duo the camera, clock and Wi-Fi sit in a column on the right edge, and controls stack along that edge as floating glass. Every top-bar button, including back and close, becomes a glass circle under the clock, the tab bar is a glass capsule at the bottom right, the title moves to the top left, and the composer floats as a glass pill. Content stops short of that column.</li>
+    <li><b>Navigation:</b> Chats, Inbox, Computers and Apps become the floating tab bar in both poses, with New chat as its own glass button just above it. Automations and Settings move to the foot of the chats list, where the drawer had them, and the menu button opens that list. <b>Unfolded</b>, the drawer's bots and recent threads become a list column on the left. Screens that open a detail (Inbox, Automations, Computers, Settings, Vault, Memory) show the list and the detail side by side. Text stays in a column up to 640 pt wide instead of running the full width.</li>
+    <li><b>Sheets:</b> they stay bottom sheets when folded. Unfolded, pickers and menus become popovers next to the control that opened them, and forms become centred cards above the keyboard.</li>
+    <li><b>Half-open:</b> the fold (dashed blue line) cuts across the middle of the inner screen. Buttons never sit on it: the composer and approval buttons stay in the lower half, and in the browser the page goes on top with the controls underneath.</li>
+  </ul>
+  <div class="legend"><span><i class="lg-keep"></i>the camera and status, top of the control column</span><span><i class="lg-fold"></i>fold line (only matters half-open)</span><span>Dark tokens from designs/tokens.md · sample world from designs/README.md</span></div>
+</div>
+<div id="out"></div>
+<script>
+const P={
+menu:'<path d="M4 7h16M4 12h16M4 17h11"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+edit:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/>',
+down:'<path d="m6 9 6 6 6-6"/>',back:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',search:'<path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/>',
+clip:'<path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+up:'<path d="m5 12 7-7 7 7M12 19V5"/>',
+chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+laptop:'<path d="M4 5h16v10H4zM2 19h20"/>',server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+side:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l3 3"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+brain:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c2 1 2 3 0 4M16 8c-2 1-2 3 0 4"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+pin:'<path d="M12 17v5M9 3h6l-1 7 4 4H6l4-4z"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+read:'<path d="M2 12l5 5L18 6M12 17l1 1L22 9"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V4h12"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+signin:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 4l13 8-13 8z"/>',
+moon:'<path d="M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z"/>',type:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
+hub:'<path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><circle cx="12" cy="12" r="2"/><path d="M12 10V6M10.3 13l-3.5 2M13.7 13l3.5 2"/>',
+qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4M17 21h0"/>',
+take:'<path d="M9 11V5a2 2 0 0 1 4 0v6M13 10V4a2 2 0 0 1 4 0v8M9 11a2 2 0 0 0-4 0v3a8 8 0 0 0 16 0v-2"/>'
+};
+const ic=(n,s=22,c='currentColor',w=1.75)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const B={m:['#262040','#C8B8FF','MausBot','Chief of Staff'],a:['#1B3024','#9FE0B5','Mobile App','Builds the SteinHub iOS app'],h:['#33291A','#F2C98A','Mac helper','Runs tasks on the Mac']};
+const av=(k,s=28)=>`<div class="av" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.3)}px;background:${B[k][0]}"><svg width="${s*.62}" height="${s*.62}" viewBox="0 0 24 24"><path d="M6 4l14 8-6 1.6L10.5 20z" fill="${B[k][1]}"/><circle cx="10.5" cy="11" r="1" fill="${B[k][0]}"/><circle cx="13" cy="11.5" r="1" fill="${B[k][0]}"/></svg></div>`;
+const status=()=>`<div class="st"><div class="cam"></div><div class="tm">9:41</div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 10a12 12 0 0 1 16 0M7.5 13.5a7 7 0 0 1 9 0M12 17.5h.01"/></svg></div>`;
+const C=(app,extra='')=>`<div class="ph c"><div class="keep"></div>${status()}<div class="app">${app}</div>${extra}</div>`;
+const O=(app,extra='',fold=true)=>`<div class="ph o${/class="(rail|tool)/.test(app)?' rr':''}"><div class="keep"></div>${status()}${fold?'<div class="fold"></div>':''}<div class="app">${app}</div>${extra}</div>`;
+const sc=(html,w,h,s)=>`<div class="sc" style="width:${w*s}px;height:${h*s}px"><div style="transform:scale(${s});transform-origin:0 0;width:${w}px;height:${h}px">${html}</div></div>`;
+const bar=(l,t,r)=>{const b=[l,r].filter(Boolean);const tool=b.length?`<div class="tool">${b.map(x=>`<div class="fb glass">${x}</div>`).join('')}</div>`:'';const head=t?`<div class="hdr">${t.includes('<span')?t:`<span>${t}</span>`}</div>`:'<div style="height:14px;flex:none"></div>';return tool+head};
+const botTitle=(k,sub)=>`<span>${B[k][2]} ${ic('down',16,'#A1A1A1')}</span>${sub?`<small>${sub}</small>`:''}`;
+const bell=`${ic('bell')}<span class="dot"></span>`;
+const comp=(k='m')=>`<div class="comp">${ic('clip',20,'#A1A1A1')}<span class="p">Ask ${B[k][2]} anything</span>${ic('mic',20,'#A1A1A1')}<span class="send">${ic('up',20,'#6B6B6B')}</span></div>`;
+const rail=(on)=>{const it=[['chats','chat'],['inbox','inbox',3],['comp','monitor'],['apps','grid']];return `<div class="fb glass nc">${ic('edit')}</div><div class="rail glass">${it.map(([k,i,n])=>`<div class="ri${on===k?' on':''}">${ic(i)}${n?`<span class="n">${n}</span>`:''}</div>`).join('')}</div>`};
+const li=(lead,t1,t2,on,trail='')=>`<div class="li${on?' on':''}">${lead}<div class="tx"><div class="t1">${t1}</div>${t2?`<div class="t2">${t2}</div>`:''}</div>${trail}</div>`;
+const threads=[['lease','Landlord lease renewal','m','Today'],['push','Fix push notification crash','a','Today'],['offsite','Plan Thursday offsite','m','Today'],['tf','TestFlight build 42 notes','a','Yesterday'],['dl','Clean up Downloads folder','h','Yesterday'],['eas','Set up EAS build profiles','a','Earlier']];
+const chatList=(on,botOn)=>{let g='',h='';for(const[id,t,k,grp] of threads){if(grp!==g){h+=`<div class="ov">${grp}</div>`;g=grp}h+=li(av(k,22),t,'',on===id)}return `<div class="list"><div class="lh">Chats</div><div class="search">${ic('search',16)}Search chats</div><div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column"><div class="ov">Bots</div>${['m','a','h'].map(k=>li(av(k,28),B[k][2],B[k][3],botOn===k)).join('')}${h}</div>${listFoot()}</div>`};
+const listFoot=(on)=>`<div style="flex:none;border-top:1px solid var(--k-b);padding:6px 0 10px">${li(`<div class="ic">${ic('zap',18)}</div>`,'Automations','1 needs attention',on==='auto','<span class="dt" style="background:#FF5C5C"></span>')}${li('<div class="me" style="width:36px;height:36px;line-height:36px">AR</div>','Alex Rivera','Settings',on==='settings',ic('gear',18,'#A1A1A1'))}</div>`;
+const greet=(k='m')=>`<div class="greet">${av(k,56)}<h1>Good afternoon, Alex</h1><div class="s">${B[k][2]} · ${B[k][3]}</div><div class="s" style="display:flex;align-items:center;gap:8px"><span class="dt" style="background:#3DD68C"></span>Alex's Mac Studio</div></div>`;
+const chipsSet=['✉︎ Summarize my inbox','▦ Plan my day','⌂ What\'s waiting on me?','✎ Draft a reply'];
+const chips=(wrap)=>`<div class="chips ${wrap?'wrap':'fade'}">${chipsSet.map(c=>`<span class="chip">${c}</span>`).join('')}</div>`;
+const leaseMsgs=(wide)=>`<div class="ub" style="opacity:.55">Jordan sent the renewal: $2,400 → $2,520. Can you draft a reply?</div><div class="bot">${av('m',22)}MausBot <em>9:40</em></div><p class="p">Jordan's offer is a 5% increase. Section 4.2 of your lease caps renewal increases at 5%, so it's allowed, but there's room to negotiate.</p>${wide?'<p class="p">At $2,450 on a 24-month term you\'d pay $1,680 less over two years than at $2,520.</p>':''}<div class="ub">Looks good. Send it to Jordan, and hold Thursday at 3 in case they want to talk.</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="bdg b-warn">Approval needed</span><span style="font-size:13px;color:#6B6B6B">Send email</span></div><h4>Send this reply to Jordan (landlord)?</h4><div class="mail"><div><b>To</b>Jordan Lee &lt;jordan.lee@example.com&gt;</div><div><b>Subject</b>Re: Lease renewal, Apt 3B</div><p>Hi Jordan, thanks for sending the renewal terms. Would you consider $2,450 a month if I sign for 24 months?</p></div><div class="btns"><span class="btn s">Deny</span><span class="btn p">Approve</span></div></div>`;
+const dlMsgs=()=>`<div class="ub">Clean up my Downloads folder, and push the cleanup script to my dotfiles repo.</div><div class="card"><div><span class="bdg b-warn">${'Sign-in needed'}</span></div><h4>Mac helper needs you to sign in to github.com</h4><div style="font-size:14px;color:#A1A1A1">To push the cleanup script to your dotfiles repo.</div><div style="font-size:13px;color:#6B6B6B">Sign in on the computer, in the browser Mac helper is using, then tap Done.</div><div class="btns"><span class="btn s">Cancel</span><span class="btn p">Done</span></div></div>`;
+
+const keyboard=(wide,dark)=>`<div class="kb${wide?' w':''}">${['qwertyuiop','asdfghjkl','zxcvbnm'].map((r,i)=>`<div class="r">${i===2?'<span class="k x" style="max-width:48px">⇧</span>':''}${[...r].map(c=>`<span class="k">${c}</span>`).join('')}${i===2?'<span class="k x" style="max-width:48px">⌫</span>':''}</div>`).join('')}<div class="r"><span class="k x" style="max-width:${wide?90:48}px">123</span><span class="k x" style="max-width:${wide?380:200}px">space</span><span class="k x" style="max-width:${wide?90:60}px">return</span></div></div>`;
+
+const autos=[['weekly','Weekly backup','h','Sundays at 2:00 · paused','bad','Failed'],['brief','Morning brief','m','Weekdays at 7:00','ok','Active'],['triage','Inbox triage','m','Every 30 min, 8:00–20:00','ok','Active'],['tfw','TestFlight watcher','a','TestFlight build processed','ok','Active'],['price','Price check: Mac mini','h','Daily at 12:00','ok','Active']];
+const autoDetail=(compact)=>`<div style="display:flex;gap:12px;align-items:center">${av('h',40)}<div style="flex:1"><div style="font:600 22px/28px -apple-system,system-ui">Weekly backup</div><div class="t2" style="display:flex;gap:6px;align-items:center">${ic('clock',14)}Sundays at 2:00 · Mac helper</div></div>${compact?'':`<span class="btn s sm">Run now</span><span class="btn p sm">${ic('play',14,'#000')}Resume</span>`}</div><div class="card" style="flex-direction:row;align-items:center;gap:12px;padding:12px 14px">${ic('pause',20,'#F5B544')}<div><div style="color:#F5B544;font-weight:600;font-size:15px">Paused after 2 failed runs</div><div style="font-size:13px;color:#A1A1A1">It won't run again until you resume it.</div></div></div><div class="grp" style="padding:12px 14px;display:grid;grid-template-columns:repeat(${compact?2:3},1fr);gap:10px 14px;font-size:15px">${[['Bot','Mac helper'],['Status','<span class="dt" style="background:#FF5C5C"></span> Failed'],['Trigger','Sundays at 2:00'],['Time zone',"This computer's"],['Next run','Paused'],['Runs on','MacBook Pro']].map(([a,b])=>`<div><div style="font-size:12px;color:#6B6B6B">${a}</div><div style="display:flex;align-items:center;gap:6px">${b}</div></div>`).join('')}</div>${compact?`<div class="btns"><span class="btn p">${ic('play',16,'#000')}Resume</span><span class="btn s">Run now</span></div>`:''}<div class="ov" style="padding:4px 2px 0">Run history</div><div class="grp">${[['Sun 15 Nov, 2:00','MacBook Pro asleep','10 min','bad'],['Sun 8 Nov, 2:00','MacBook Pro asleep','10 min','bad'],['Sun 1 Nov, 2:00','Backed up 38 GB','24 min','ok']].map(([a,b,c,d])=>`<div class="rw"><span class="dt" style="background:${d==='bad'?'#FF5C5C':'#3DD68C'}"></span><div style="flex:1"><div style="font-size:15px">${a}</div><div style="font-size:13px;color:${d==='bad'?'#FF5C5C':'#A1A1A1'}">${b}</div></div><span class="v" style="font-size:13px">${c}</span></div>`).join('')}</div>`;
+
+const compCard=(icon,name,sub,st,stc,stats,bots)=>`<div class="grp" style="padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:flex-start"><div class="ic">${ic(icon,20)}</div><div style="flex:1"><div style="font:600 17px/22px -apple-system,system-ui">${name}</div><div class="t2">${sub}</div><div style="display:flex;align-items:center;gap:6px;font-size:13px;margin-top:2px"><span class="dt" style="background:${stc}"></span>${st}</div></div><div style="display:flex;gap:2px">${bots.map(k=>av(k,18)).join('')}</div></div>${stats?`<div style="display:flex;gap:14px">${stats.map(([n,v])=>`<div class="stat"><div class="h">${n}<b>${v}%</b></div><div class="bar2"><i style="width:${v}%"></i></div></div>`).join('')}</div>`:''}</div>`;
+
+const vaultRows=(on)=>`<div class="ov">Logins</div>${li(`<div class="ic">${ic('lock',18)}</div>`,'zillow.com','ada@example.com · 2FA',on)}<div class="ov">Keys &amp; secrets</div>${li(`<div class="ic">${ic('key',18)}</div>`,'Stripe secret key',"Saved from a bot's request")}<div class="ov">Cards</div>${li(`<div class="ic">${ic('card',18)}</div>`,'Personal Visa','Visa ending 4242 · Expires 08/29')}`;
+const vaultFilters=`<div class="chips" style="padding:0 12px 4px"><span class="chip on">All</span><span class="chip">Logins <em>1</em></span><span class="chip">Secrets <em>1</em></span><span class="chip">Cards <em>1</em></span></div>`;
+
+const settingsList=(on)=>`<div class="list"><div class="lh">Settings</div><div style="padding:0 12px 4px">${li('<div class="me" style="width:40px;height:40px;line-height:40px">AR</div>','Alex Rivera','alex@example.com')}</div>${[['pair','monitor','Pairing',"Alex's Mac Studio"],['notif','bell','Notifications','On'],['appear','moon','Appearance','System · Default size'],['bots','chat','Bots','3 bots · default MausBot'],['vault','lock','Vault','3 items']].map(([k,i,t,s])=>li(`<div class="ic">${ic(i,18)}</div>`,t,s,on===k,ic('right',16,'#6B6B6B'))).join('')}</div>`;
+const notifBody=`<div class="grp">${[['When a bot needs you','An approval, a question or a sign-in it\'s waiting on',1],['Important alerts','A bot found something you should see now',1],['Reminders you asked for','"Tell me when…" and other waits that fire',1],['Every finished reply','Each reply and routine report, important or not',0]].map(([a,b,on])=>`<div class="rw"><div style="flex:1"><div>${a}</div><span class="s">${b}</span></div><span class="tg${on?' on':''}"></span></div>`).join('')}</div>`;
+
+const S=[];
+const SEC={'01':'chats','02':'chats','03':'chats','04':'chats','05':'chats','06':'inbox','07':'auto','08':'auto','09':'comp','10':'apps','11':'settings','12':'settings','13':'settings','14':'settings','16':'chats','17':'chats','18':'chats','19':'chats','20':'settings','21':'chats','22':'chats','23':'chats','24':'chats'};
+const add=(n,title,notes,c,o)=>S.push({n,title,notes,c:SEC[n]?c.replace('<div class="app">','<div class="app">'+rail(SEC[n])):c,o});
+
+/* 01 */
+add('01','New chat',[
+ 'Folded: the menu and the bell become glass buttons under the camera, and the tab bar floats at the bottom right. The menu opens the chats list, with Automations and Settings at its foot. The suggestion chips fade out before the rounded corner instead of running under it.',
+ 'Unfolded: the same floating tab bar and buttons, with the drawer\'s bots and recent threads as a Chats list on the left, so you can switch chats with one tap. The greeting, chips and composer sit in a column centred in the remaining space, and the chips wrap instead of scrolling.'],
+ C(bar(ic('menu'),botTitle('m'),bell)+greet()+chips()+comp()),
+ O(`<div class="row">${rail('chats')}${chatList(null)}<div class="col">${bar(ic('side'),botTitle('m'),bell)}${greet()}<div class="mid">${chips(true)}${comp()}</div></div></div>`));
+
+/* 02 */
+add('02','Chat · Landlord lease renewal',[
+ 'Folded: the bot name and thread title move to the top left. The menu floats under the camera, and New chat floats above the tab bar at the bottom right. Messages and the approval card stop at the control column.',
+ 'Unfolded: the thread is selected in the Chats list. Messages and the approval card read in a 640 pt column. The composer and the Approve/Deny buttons stay in the lower half, clear of the fold when the phone is half-open.'],
+ C(bar(ic('menu'),botTitle('m','Landlord lease renewal'),'')+`<div class="body" style="justify-content:flex-end">${leaseMsgs(false)}</div>`+`<div style="height:10px"></div>`+comp()),
+ O(`<div class="row">${rail('chats')}${chatList('lease')}<div class="col">${bar(ic('side'),botTitle('m','Landlord lease renewal'),'')}<div class="body" style="justify-content:flex-end"><div class="mid" style="display:flex;flex-direction:column;gap:12px">${leaseMsgs(true)}</div></div><div style="height:10px"></div><div class="mid">${comp()}</div></div></div>`));
+
+/* 03 */
+add('03','Chat · Clean up Downloads folder',[
+ 'Same treatment as any thread. The sign-in card keeps Cancel and Done side by side within the text column.',
+ 'Unfolded: the Mac helper thread is selected in the list. A long tool run scrolls in the 640 pt column, and the list stays visible so you can switch threads while it works.'],
+ C(bar(ic('menu'),botTitle('h','Clean up Downloads folder'),'')+`<div class="body">${dlMsgs()}<div style="flex:1"></div></div>`+comp('h')),
+ O(`<div class="row">${rail('chats')}${chatList('dl')}<div class="col">${bar(ic('side'),botTitle('h','Clean up Downloads folder'),'')}<div class="body"><div class="mid" style="display:flex;flex-direction:column;gap:12px">${dlMsgs()}</div><div style="flex:1"></div></div><div class="mid">${comp('h')}</div></div></div>`));
+
+/* 04 */
+const setupGrp=`<div class="grp"><div class="rw">${ic('cpu',20)}Model<span class="v">Claude Opus 5.5 ${ic('right',16,'#6B6B6B')}</span></div><div class="rw">${ic('brain',20)}<div>Memory<span class="s">What this bot remembers about you</span></div><span class="v">${ic('right',16,'#6B6B6B')}</span></div><div class="rw">${ic('globe',20)}<div>Browser<span class="s">Watch it work, or take over</span></div><span class="v">${ic('right',16,'#6B6B6B')}</span></div></div>`;
+const threadGrp=`<div class="grp"><div class="rw">${ic('chat',20)}<div>Landlord lease renewal<span class="s">Today</span></div></div><div class="rw">${ic('chat',20)}<div>Plan Thursday offsite<span class="s">Today</span></div></div></div>`;
+add('04','Bot profile · MausBot',[
+ 'Folded: only the safe-area fixes. Nothing moves.',
+ 'Unfolded: MausBot is selected under Bots in the Chats list. The profile turns its identity into one row with New chat on the right, and puts Setup and Threads side by side, so nothing needs scrolling.'],
+ C(bar(ic('back'),'','')+`<div class="body" style="align-items:center;gap:6px">${av('m',64)}<div style="font:600 22px/28px -apple-system,system-ui">MausBot</div><div class="t2" style="font-size:15px">Chief of Staff</div><div style="display:flex;gap:6px;align-items:center;font-size:13px;color:#A1A1A1"><span class="dt" style="background:#F5B544"></span>Waiting on you · Alex's Mac Studio</div><span class="btn p sm" style="margin:6px 0 4px">New chat</span><div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div class="ov" style="padding:6px 2px 0">Setup</div>${setupGrp}<div class="ov" style="padding:6px 2px 0">Threads</div>${threadGrp}</div></div>`),
+ O(`<div class="row">${rail('chats')}${chatList(null,'m')}<div class="col">${bar(ic('back'),'','')}<div class="body" style="gap:16px"><div style="display:flex;gap:14px;align-items:center">${av('m',64)}<div style="flex:1"><div style="font:600 22px/28px -apple-system,system-ui">MausBot</div><div class="t2" style="font-size:15px">Chief of Staff</div><div style="display:flex;gap:6px;align-items:center;font-size:13px;color:#A1A1A1"><span class="dt" style="background:#F5B544"></span>Waiting on you · Alex's Mac Studio</div></div><span class="btn p sm">New chat</span></div><div style="display:flex;gap:14px"><div style="flex:1"><div class="ov" style="padding:0 2px 6px">Setup</div>${setupGrp}</div><div style="flex:1"><div class="ov" style="padding:0 2px 6px">Threads</div>${threadGrp}</div></div></div></div></div>`));
+
+/* 05 */
+const remember=`<div class="md"><h5>What I remember</h5><ul><li>Alex likes a short morning brief, before 8:00.</li><li>The lease renews in December. Section 4.2 caps a renewal increase at 5%.</li><li>Who's who is in people.md.</li></ul></div>`;
+const people=`<div class="md"><h5>people</h5><div class="t2" style="margin:-4px 0 10px">Updated Nov 13, 2026 · written by MausBot</div><h6>Home</h6><ul><li><b>Jordan Lee</b>: landlord for Apt 3B. Prefers email.</li><li><b>Sam Ortiz</b>: accountant. Quarterly check-ins.</li></ul><h6>Work</h6><ul><li><b>Priya Shah</b>: runs the Thursday offsite.</li></ul></div>`;
+add('05','Memory · MausBot',[
+ 'Folded: unchanged apart from the safe area.',
+ 'Unfolded: the topics are a list on the left and the open note on the right; back floats under the camera with the other buttons. The separate "memory file" screen becomes the right-hand pane instead of a new page, so you can flick between notes.'],
+ C(bar(ic('back'),'','')+`<div class="ttl">Memory</div><div class="dsc">What MausBot keeps between conversations. It writes these as you talk; change them on the computer.</div><div class="body" style="padding-top:12px"><div class="grp" style="padding:14px">${remember}</div><div class="ov" style="padding:6px 2px 0">Topics</div><div class="grp"><div class="rw">${ic('file',20)}<div>people<span class="s">Updated Nov 13, 2026</span></div><span class="v">${ic('right',16,'#6B6B6B')}</span></div></div></div>`),
+ O(`<div class="row">${rail('chats')}<div class="list"><div class="ttl" style="padding-top:16px">Memory</div><div class="dsc" style="padding-bottom:8px">What MausBot keeps between conversations. Written as you talk; change them on the computer.</div>${li(`<div class="ic">${ic('brain',18)}</div>`,'What I remember','3 notes')}<div class="ov">Topics</div>${li(`<div class="ic">${ic('file',18)}</div>`,'people','Updated Nov 13, 2026',true)}</div><div class="col">${bar(ic('back'),'','')}<div class="body" style="padding:10px 28px"><div class="mid">${people}</div></div></div></div>`));
+
+/* 06 */
+const inboxSeg=`<div style="margin:0 12px 6px;display:flex;background:#151515;border-radius:12px;padding:3px;font-size:14px;flex:none">${['All','Needs you 3','Messages'].map((t,i)=>`<span style="flex:1;text-align:center;padding:6px 0;border-radius:9px;${i===0?'background:#2A2A2A;':'color:#A1A1A1'}">${t}</span>`).join('')}</div>`;
+const approvalDetail=`<div style="display:flex;align-items:center;gap:8px">${av('m',28)}<b style="font-weight:600">MausBot</b><span class="bdg b-warn">Approval</span><span style="font-size:12px;color:#6B6B6B">10 min</span><span class="btn s sm" style="margin-left:auto">Open chat</span></div><div style="font:600 22px/28px -apple-system,system-ui">Send reply to Jordan (landlord)?</div><div class="t2" style="font-size:15px">Counters at $2,450/month for a 2-year term.</div><div class="mail" style="font-size:14px;line-height:21px"><div><b>To</b>Jordan Lee &lt;jordan.lee@example.com&gt;</div><div><b>Subject</b>Re: Lease renewal, Apt 3B</div><p>Hi Jordan, thanks for sending the renewal terms. I'd like to stay. Would you consider $2,450 a month if I sign for 24 months?</p></div><div style="flex:1"></div><div class="btns"><span class="btn s">Deny</span><span class="btn p">Approve</span></div>`;
+add('06','Inbox',[
+ 'Folded: the tabs (All, Needs you, Messages) and the cards stop at the safe area, so "Messages" is no longer under the camera.',
+ 'Unfolded: the Inbox is a compact list beside the selected item. An approval shows the whole email without leaving the list. Approve and Deny sit at the bottom of the pane, below the fold, and Open chat jumps to the thread.'],
+ C(bar(ic('menu'),'','')+`<div class="ttl">Inbox</div>${inboxSeg}<div class="body"><div class="ov" style="padding:6px 2px 0">Needs you</div><div class="grp" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px">${av('m',22)}<span style="font-size:14px">MausBot</span><span class="bdg b-warn">Approval</span><span style="margin-left:auto;font-size:12px;color:#6B6B6B">10 min</span></div><div style="font:600 17px/22px -apple-system,system-ui">Send reply to Jordan (landlord)?</div><div class="t2">Counters at $2,450/month for a 2-year term.</div><div style="align-self:flex-end;font-size:14px;color:#A1A1A1">Open chat</div></div><div class="grp" style="padding:12px 14px;display:flex;align-items:center;gap:10px">${av('a',22)}<div style="flex:1"><div style="font-size:13px;color:#A1A1A1">Mobile App · Secret</div><div style="font-weight:600;font-size:15px">App Store Connect API key</div></div><span class="btn p sm">Provide</span></div><div class="grp" style="padding:12px 14px;display:flex;align-items:center;gap:10px">${av('h',22)}<div style="flex:1"><div style="font-size:13px;color:#A1A1A1">Mac helper · Sign-in</div><div style="font-weight:600;font-size:15px">Sign in to GitHub on Alex's Mac Studio</div></div></div></div>`),
+ O(`<div class="row">${rail('inbox')}<div class="list"><div class="lh">Inbox</div>${inboxSeg}<div class="ov">Needs you</div>${li(av('m',28),'Send reply to Jordan (landlord)?','MausBot · Approval',true,'<span class="tm2">10 min</span>')}${li(av('a',28),'App Store Connect API key','Mobile App · Secret','','<span class="tm2">1 h</span>')}${li(av('h',28),'Sign in to GitHub','Mac helper · Sign-in','','<span class="tm2">2 h</span>')}<div class="ov">Messages</div>${li(av('m',28),'Morning brief','4 meetings today, 3 emails need replies','','<span class="tm2">7:00</span>')}${li(av('a',28),'TestFlight build 43 is live','Mobile App','','<span class="tm2">Yest.</span>')}</div><div class="col"><div class="body" style="padding:24px 28px;gap:14px">${approvalDetail}</div></div></div>`));
+
+/* 07 */
+const autoList=(on)=>`<div class="list"><div class="lh">Automations<div class="ib">${ic('clock')}</div></div><div class="chips" style="padding:0 12px 4px"><span class="chip on">All <em style="color:#555">5</em></span><span class="chip">Active <em>4</em></span><span class="chip">Paused <em>1</em></span></div>${autos.map(([id,t,k,s,st])=>li(av(k,28),t,s,on===id,`<span class="dt" style="background:${st==='bad'?'#FF5C5C':'#3DD68C'}"></span>`)).join('')}</div>`;
+add('07','Automations',[
+ 'Folded: Automations opens from the foot of the chats list, not the tab bar. The history button floats under the camera (today the camera covers it), and the filter chips fade out before the edge.',
+ 'Unfolded: the automations list sits beside the selected automation, which opens on the first one that needs attention. The on/off toggles become Pause/Resume in the detail, so a list row is a single tap target. Resume and Run now sit in the header, above the fold.'],
+ C(bar(ic('menu'),'',ic('clock'))+`<div class="ttl">Automations</div><div class="chips fade"><span class="chip on">All <em style="color:#555">5</em></span><span class="chip">Active <em>4</em></span><span class="chip">Paused <em>1</em></span><span class="chip">Failed <em>1</em></span></div><div class="body"><div class="ov" style="padding:6px 2px 0">Needs attention</div><div class="grp"><div class="rw">${av('h',28)}<div style="flex:1">Weekly backup<span class="s">Sundays at 2:00 · paused</span></div><span class="bdg b-bad">Failed</span></div></div><div class="ov" style="padding:6px 2px 0">Active</div><div class="grp">${autos.slice(1).map(([id,t,k,s])=>`<div class="rw">${av(k,28)}<div style="flex:1">${t}<span class="s">${s}</span></div><span class="tg on"></span></div>`).join('')}</div></div>`),
+ O(`<div class="row">${rail('auto')}${autoList('weekly')}<div class="col"><div class="body" style="padding:20px 24px;gap:12px">${autoDetail(false)}</div></div></div>`));
+
+/* 08 */
+add('08','Automation · Weekly backup',[
+ 'Folded: unchanged apart from the safe area. Resume and Run now stay full-width.',
+ 'Unfolded: the detail opens with the automations list beside it, so the back button disappears. Resume and Run now move up beside the title, and the facts use three columns, so the run history starts higher.'],
+ C(bar(ic('back'),'','')+`<div class="body">${autoDetail(true)}</div>`),
+ O(`<div class="row">${rail('auto')}${autoList('weekly')}<div class="col"><div class="body" style="padding:20px 24px;gap:12px">${autoDetail(false)}</div></div></div>`));
+
+/* 09 */
+add('09','Computers',[
+ 'Folded: the bot avatars on each card move away from the camera column. The cards keep their CPU, memory and disk bars.',
+ 'Unfolded: a list of computers beside the selected one. The detail adds what doesn\'t fit folded: bigger meters and the bots that run there.'],
+ C(bar(ic('menu'),'','')+`<div class="ttl">Computers</div><div class="body">${compCard('monitor',"Alex's Mac Studio",'macOS 26 · OpenMausBot 2.4.1','Online · 8 ms','#3DD68C',[['CPU',12],['Mem',41],['Disk',62]],['m','a','h'])}${compCard('laptop','MacBook Pro','macOS 26','Asleep · last seen 3 h ago','#F5B544',null,['h'])}${compCard('server','vps-fra-1','Ubuntu 24.04 · Frankfurt','Online · 31 ms','#3DD68C',[['CPU',4],['Mem',28],['Disk',35]],['h'])}</div>`),
+ O(`<div class="row">${rail('comp')}<div class="list"><div class="lh">Computers</div>${li(`<div class="ic">${ic('monitor',18)}</div>`,"Alex's Mac Studio",'<span class="dt" style="background:#3DD68C"></span> Online · desktop host',true)}${li(`<div class="ic">${ic('laptop',18)}</div>`,'MacBook Pro','<span class="dt" style="background:#F5B544"></span> Asleep · 3 h ago')}${li(`<div class="ic">${ic('server',18)}</div>`,'vps-fra-1','<span class="dt" style="background:#3DD68C"></span> Online · Frankfurt')}<div class="dsc" style="padding-top:14px;font-size:13px">Bots run tasks on these computers. The desktop host runs OpenMausBot and relays to the others.</div></div><div class="col"><div class="body" style="padding:20px 24px;gap:14px"><div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:48px;height:48px">${ic('monitor',24)}</div><div><div style="font:600 22px/28px -apple-system,system-ui">Alex's Mac Studio</div><div class="t2">macOS 26 · OpenMausBot 2.4.1 · <span style="color:#3DD68C">Online</span> · 8 ms</div></div></div><div class="grp" style="padding:16px;display:flex;gap:18px">${[['CPU',12],['Memory',41],['Disk',62]].map(([n,v])=>`<div class="stat"><div class="h">${n}<b>${v}%</b></div><div class="bar2" style="height:8px"><i style="width:${v}%"></i></div></div>`).join('')}</div><div class="ov" style="padding:0 2px">Bots on this computer</div><div class="grp">${['m','a','h'].map(k=>`<div class="rw">${av(k,28)}<div>${B[k][2]}<span class="s">${B[k][3]}</span></div></div>`).join('')}</div></div></div></div>`));
+
+/* 10 */
+const appTile=(name,sub,act,conn)=>`<div class="tile"><div style="display:flex;gap:10px;align-items:center"><div class="ic">${ic('grid',18)}</div><div style="flex:1"><div style="font-weight:600;font-size:15px">${name}</div><div class="t2">${sub}</div></div></div><span class="btn ${conn?'s':'s'} sm" style="align-self:flex-start">${act}</span></div>`;
+add('10','Apps',[
+ 'Folded: the search field and the Add account / Connect buttons stop at the safe area.',
+ 'Unfolded: there\'s no detail level here, so instead of a list the apps become a grid: three across. Connected apps come first, with the same buttons.'],
+ C(bar(ic('menu'),'','')+`<div class="ttl">Apps</div><div class="search" style="margin:0 16px 6px">${ic('search',16)}Search apps</div><div class="body"><div class="ov" style="padding:6px 2px 0">Connected</div><div class="grp"><div class="rw"><div class="ic">${ic('grid',18)}</div><div style="flex:1">Gmail<span class="s">Personal</span></div><span class="btn s sm">${ic('plus',14)} Add account</span></div></div><div class="ov" style="padding:6px 2px 0">Add an app</div><div class="grp">${[['Google Calendar','See and plan events.'],['Slack','Read and post in channels.'],['GitHub','Issues, pull requests and code.']].map(([a,b])=>`<div class="rw"><div class="ic">${ic('grid',18)}</div><div style="flex:1">${a}<span class="s">${b}</span></div><span class="btn s sm">Connect</span></div>`).join('')}</div></div>`),
+ O(`<div class="row">${rail('apps')}<div class="col"><div style="display:flex;align-items:center;padding:16px 24px 8px"><div style="font:600 30px/36px -apple-system,system-ui;flex:1">Apps</div><div class="search" style="width:280px;margin:0">${ic('search',16)}Search apps</div></div><div class="body" style="padding:0 24px"><div class="ov" style="padding:8px 2px 0">Connected</div><div class="grid3">${appTile('Gmail','Personal','+ Add account')}</div><div class="ov" style="padding:8px 2px 0">Add an app</div><div class="grid3">${appTile('Google Calendar','See and plan events.','Connect')}${appTile('Slack','Read and post in channels.','Connect')}${appTile('GitHub','Issues, pull requests and code.','Connect')}</div></div></div></div>`));
+
+/* 11 */
+add('11','Settings',[
+ 'Folded: the account card and the "Online" labels stop at the safe area.',
+ 'Unfolded: Settings opens from your name at the foot of the chats list. The settings sections are a list on the left, and the selected one opens on the right. It opens on Pairing, and Notifications, Appearance, Bots and Vault each fill the right pane. Theme and Text size become popovers on their rows.'],
+ C(bar(ic('back'),'','')+`<div class="ttl">Settings</div><div class="body"><div class="grp"><div class="rw"><div class="me" style="width:40px;height:40px;line-height:40px">AR</div><div>Alex Rivera<span class="s">alex@example.com</span></div></div></div><div class="ov" style="padding:6px 2px 0">Pairing</div><div class="grp"><div class="rw">${ic('monitor',20)}<div>Alex's Mac Studio<span class="s">Paired computer</span></div><span class="v"><span class="dt" style="background:#3DD68C"></span>Online</span></div><div class="rw">${ic('plus',20)}Pair another computer</div></div><div class="ov" style="padding:6px 2px 0">Notifications</div><div class="grp"><div class="rw">${ic('bell',20)}Notifications<span class="v">${ic('right',16,'#6B6B6B')}</span></div></div><div class="ov" style="padding:6px 2px 0">Appearance</div><div class="grp"><div class="rw">${ic('moon',20)}Theme<span class="v">System ${ic('right',16,'#6B6B6B')}</span></div><div class="rw">${ic('type',20)}Text size<span class="v">Default ${ic('right',16,'#6B6B6B')}</span></div></div></div>`),
+ O(`<div class="row">${rail('settings')}${settingsList('pair')}<div class="col"><div class="body" style="padding:20px 24px;gap:10px"><div style="font:600 22px/28px -apple-system,system-ui">Pairing</div><div class="grp"><div class="rw">${ic('monitor',20)}<div>Alex's Mac Studio<span class="s">OpenMausBot 2.4.1 · paired Nov 12, 2026</span></div><span class="v"><span class="dt" style="background:#3DD68C"></span>Online</span></div><div class="rw">${ic('plus',20)}Pair another computer</div></div><div class="dsc" style="padding:0 2px">SteinHub reaches the computer over Wi-Fi, Tailscale or a hosted address.</div><span class="btn s" style="flex:none;align-self:flex-start;color:#FF5C5C">Unpair this phone</span></div></div></div>`));
+
+/* 12 */
+add('12','Notifications',[
+ 'Folded: unchanged apart from the safe area. The toggles stay on the right edge of the content.',
+ 'Unfolded: shown in the Settings right pane with the sections list beside it, so there\'s no back button. Quiet hours\' From and Until pickers open as one popover.'],
+ C(bar(ic('back'),'','')+`<div class="ttl">Notifications</div><div class="body"><div style="display:flex;gap:8px;align-items:center;font-size:14px;color:#A1A1A1">${ic('bell',16)}SteinHub hasn't asked to notify you yet.</div><span class="btn p sm" style="align-self:flex-start">Turn on notifications</span><div class="ov" style="padding:6px 2px 0">Notify me</div>${notifBody}</div>`),
+ O(`<div class="row">${rail('settings')}${settingsList('notif')}<div class="col"><div class="body" style="padding:20px 24px;gap:10px"><div style="display:flex;align-items:center;gap:12px"><div style="font:600 22px/28px -apple-system,system-ui;flex:1">Notifications</div><span class="btn p sm">Turn on notifications</span></div><div class="ov" style="padding:2px 2px 0">Notify me</div>${notifBody}<div class="ov" style="padding:6px 2px 0">Quiet hours</div><div class="grp"><div class="rw">${ic('moon',20)}<div style="flex:1">Quiet hours<span class="s">22:00 – 07:00 · silent, no banner</span></div><span class="tg"></span></div></div></div></div></div>`));
+
+/* 13 */
+const loginDetail=`<div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:48px;height:48px">${ic('lock',22)}</div><div><div style="font:600 22px/28px -apple-system,system-ui">zillow.com</div><div class="t2">Login · encrypted on Alex's Mac Studio</div></div><div style="flex:1"></div><span class="btn s sm">Edit</span><span class="btn s sm" style="color:#FF5C5C">Delete</span></div><div class="grp">${[['Username','ada@example.com','Copy'],['Password','••••••••••','Copy'],['2FA code','482 913 · 21 s','Copy']].map(([a,b,c])=>`<div class="rw"><div style="flex:1"><span class="s">${a}</span>${b}</div><span class="btn s sm">${c}</span></div>`).join('')}</div><div class="dsc" style="padding:0 2px">Bots can sign in with this login. They never see the password.</div>`;
+add('13','Vault',[
+ 'Folded: the description and the search field stop at the safe area (the description runs under the camera today).',
+ 'Unfolded: the Vault list sits beside the selected item, so the vault-item sheet becomes the right pane. Copy buttons sit next to each field, and Edit and Delete move up beside the title.'],
+ C(bar(ic('back'),'',ic('plus'))+`<div class="ttl">Vault</div><div class="dsc">Passwords, keys and cards your bots can use. They're encrypted on Alex's Mac Studio, and bots never see them.</div><div class="search" style="margin:10px 16px 6px">${ic('search',16)}Search the Vault</div>${vaultFilters.replace('padding:0 12px 4px','padding:0 16px 4px')}<div class="body" style="padding:0 10px">${vaultRows(false)}</div>`),
+ O(`<div class="row">${rail('settings')}<div class="list"><div class="lh">Vault<div class="ib">${ic('plus')}</div></div><div class="search">${ic('search',16)}Search the Vault</div>${vaultFilters}${vaultRows(true)}</div><div class="col"><div class="body" style="padding:20px 24px;gap:12px">${loginDetail}</div></div></div>`));
+
+/* 14 */
+add('14','Vault · Add a login',[
+ 'Folded: the form scrolls the focused field above the keyboard, and the Login/Secret/Card tabs stop at the safe area.',
+ 'Unfolded: the landscape keyboard covers a third of the screen, so the form switches to two columns. All four fields and Save stay visible above it, and the Vault list stays beside the form.'],
+ C(bar(ic('back'),'','')+`<div class="ttl">Add a login</div><div class="chips" style="padding:0 16px 6px"><span class="chip on">Login</span><span class="chip">Secret</span><span class="chip">Card</span></div><div class="body" style="gap:10px"><div class="fld"><label>Website</label><div class="f">zillow.com</div></div><div class="fld"><label>Username or email</label><div>name@example.com</div></div></div>`+keyboard(false)),
+ O(`<div class="row">${rail('settings')}<div class="list"><div class="lh">Vault</div>${vaultRows(false)}</div><div class="col"><div style="display:flex;align-items:center;padding:14px 20px 8px;gap:10px"><div style="font:600 22px/28px -apple-system,system-ui;flex:1">Add a login</div><span class="chip on">Login</span><span class="chip">Secret</span><span class="chip">Card</span></div><div class="body" style="padding:0 20px;gap:10px"><div style="display:flex;gap:12px"><div class="fld"><label>Website</label><div class="f">zillow.com</div></div><div class="fld"><label>Username or email</label><div>name@example.com</div></div></div><div style="display:flex;gap:12px;align-items:flex-end"><div class="fld"><label>Password</label><div>••••••••</div></div><div class="fld"><label>2FA setup key (optional)</label><div>JBSW Y3DP …</div></div><span class="btn p sm" style="height:44px">Save</span></div></div></div></div>${keyboard(true)}`,'',false));
+
+/* 15 */
+const ghPage=`<div class="page"><div style="font-weight:600;font-size:17px">Sign in to GitHub</div><div class="in"></div><div class="in"></div><div class="gb"></div></div>`;
+add('15','Bot\'s browser',[
+ 'Folded: the live page fills the width up to the safe area. The bottom bar shows what the bot is doing, with Take over.',
+ 'Unfolded, flat: the page uses the whole width, and Take over / Done move to a column on the right instead of a bar that shrinks the page. Half-open: the page sits on the top half and the controls on the bottom half, so you can watch it at a distance and take over with your thumb.'],
+ C(bar(ic('back'),"MausBot's browser",'')+`<div class="body" style="padding:0 10px 10px">${ghPage}<div style="display:flex;align-items:center;gap:10px"><span class="dt" style="background:#6CA8FF"></span><div style="flex:1;font-size:14px;color:#A1A1A1">Waiting for you · github.com/login</div><span class="btn p sm">${ic('take',16,'#000')}Take over</span></div></div>`),
+ O(`${bar(ic('back'),"MausBot's browser",'')}<div class="row" style="padding:0 14px 14px;gap:14px">${ghPage}<div style="width:230px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#A1A1A1"><span class="dt" style="background:#6CA8FF"></span>Waiting for you</div><div class="t2">github.com/login</div><div class="grp" style="padding:12px;font-size:14px;line-height:20px;color:#A1A1A1">Mac helper needs you to sign in to push the cleanup script.</div><div style="flex:1"></div><span class="btn p" style="flex:none">${ic('take',16,'#000')}Take over</span><span class="btn s" style="flex:none">Done</span></div></div>`,'',true));
+
+/* sheets */
+const homeC=()=>bar(ic('menu'),botTitle('m'),bell)+greet()+chips()+comp();
+const homeO=()=>`<div class="row">${rail('chats')}${chatList(null)}<div class="col">${bar(ic('side'),botTitle('m'),bell)}${greet()}<div class="mid">${chips(true)}${comp()}</div></div></div>`;
+const sheetC=(inner,under=homeC())=>C(under+`<div class="scrim"></div><div class="sheet"><div class="hd"></div>${inner}</div>`);
+const popO=(inner,style,under=homeO())=>O(under+`<div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="pop" style="${style}">${inner}</div>`);
+const botRows=`${['m','a','h'].map((k,i)=>`<div class="mi" style="${i===0?'background:#1F1F1F;margin:0 8px;border-radius:12px;padding:9px 8px':''}">${av(k,28)}<div style="flex:1"><div>${B[k][2]}</div><div style="font-size:13px;color:#A1A1A1">${B[k][3]}</div></div>${i===0?ic('check',18):''}</div>`).join('')}`;
+
+add('16','Sheet · Bot picker',[
+ 'Folded: a bottom sheet, as today. It stays out of the camera column.',
+ 'Unfolded: a popover hanging from the bot name in the top bar, instead of a sheet that slides up from the far bottom edge.'],
+ sheetC(`<div class="shh">Chat with<small>3 bots</small></div>${botRows}<div class="sep"></div><div class="mi">${ic('gear',20)}Manage bots<span style="margin-left:auto">${ic('right',16,'#6B6B6B')}</span></div>`),
+ popO(`<div class="shh" style="padding:6px 16px 6px">Chat with<small>3 bots</small></div>${botRows}<div class="sep"></div><div class="mi">${ic('gear',20)}Manage bots</div>`,'top:60px;left:308px;width:320px'));
+
+const botMenu=`<div class="mi">${ic('edit',20)}New thread</div><div class="mi">${ic('folder',20)}New folder</div><div class="sep"></div><div class="mi">${ic('pin',20)}Pin</div><div class="mi">${ic('read',20)}Mark as read</div><div class="sep"></div><div class="mi">${ic('edit',20)}Edit profile</div><div class="mi">${ic('copy',20)}Copy conversation ID</div><div class="sep"></div><div class="mi red">${ic('trash',20,'#FF5C5C')}Delete</div>`;
+add('17','Sheet · Bot menu',[
+ 'Folded: a bottom sheet from a long press on a bot in the drawer, as today.',
+ 'Unfolded: a context menu beside the MausBot row in the Chats list, where the long press happened. It sits so the fold falls on a divider, not on a row.'],
+ sheetC(`<div class="mi" style="padding-bottom:12px">${av('m',36)}<div><div style="font-weight:600">MausBot</div><div style="font-size:13px;color:#A1A1A1">Chief of Staff</div></div></div>${botMenu}`),
+ O(`<div class="row">${rail('chats')}${chatList(null,'m')}<div class="col">${bar(ic('side'),botTitle('m'),bell)}${greet()}<div class="mid">${chips(true)}${comp()}</div></div></div><div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="pop" style="top:156px;left:236px;width:250px">${botMenu}</div>`));
+
+const folderForm=`<div class="fld" style="padding:0 20px"><label>Name</label><div class="f">Listings</div></div><div style="padding:10px 20px 4px;font-size:13px;color:#A1A1A1">Icon</div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px">${['None','📁','💼','🛒','📦','📈','🗂','✉️','🛠','🎮','⭐️'].map((e,i)=>`<span style="width:40px;height:40px;border-radius:10px;background:#1F1F1F;display:flex;align-items:center;justify-content:center;font-size:${i?18:11}px;${i===0?'border:1px solid #fff':''}">${e}</span>`).join('')}</div><div style="padding:0 20px"><span class="btn p">Create folder</span></div>`;
+add('18','Sheet · New folder',[
+ 'Folded: the sheet rides above the keyboard, and its top edge stops below the camera instead of running under it as it does today.',
+ 'Unfolded: a centred card above the full-width keyboard, with the folder icons in one row. Nothing is covered.'],
+ C(bar(ic('menu'),botTitle('m'),bell)+`<div style="flex:1"></div><div class="scrim"></div><div style="position:relative;z-index:8;background:#0A0A0A;border-radius:24px 24px 0 0;padding:8px 0 12px;margin-top:-330px"><div class="hd"></div><div class="shh">New folder</div><div class="shs">For MausBot's threads.</div>${folderForm}</div>`+`<div style="position:relative;z-index:8">${keyboard(false)}</div>`),
+ O(`<div class="row" style="position:relative">${chatList(null)}<div class="col">${bar(ic('side'),botTitle('m'),bell)}${greet()}</div><div class="scrim"></div><div class="pop" style="top:40px;left:214px;width:460px;padding:14px 0 16px"><div class="shh">New folder</div><div class="shs">For MausBot's threads.</div>${folderForm}</div></div>${keyboard(true)}${rail('chats').replace(/class="(rail glass|fb glass nc)"/g,'$& style="opacity:.4"')}`,'',false));
+
+const modelBody=`<div class="ov" style="padding:6px 16px 2px">Claude</div><div class="mi">Claude Opus 5.5<span style="margin-left:auto">${ic('check',18)}</span></div><div class="mi">Claude Sonnet 5.5</div><div class="ov" style="padding:10px 16px 2px">Codex</div><div class="mi">GPT 6.1 Sol</div>`;
+const profileO=`<div class="row">${rail('chats')}${chatList(null,'m')}<div class="col">${bar(ic('back'),'','')}<div class="body" style="gap:16px"><div style="display:flex;gap:14px;align-items:center">${av('m',64)}<div style="flex:1"><div style="font:600 22px/28px -apple-system,system-ui">MausBot</div><div class="t2" style="font-size:15px">Chief of Staff</div></div><span class="btn p sm">New chat</span></div><div style="display:flex;gap:14px"><div style="flex:1"><div class="ov" style="padding:0 2px 6px">Setup</div>${setupGrp}</div><div style="flex:1"><div class="ov" style="padding:0 2px 6px">Threads</div>${threadGrp}</div></div></div></div></div>`;
+add('19','Sheet · Model',[
+ 'Folded: a bottom sheet from the bot profile\'s Model row.',
+ 'Unfolded: a popover anchored to the Model row, so you can see which bot you\'re changing. It opens upward when opening downward would cross the fold.'],
+ sheetC(`<div class="shh">Model</div><div class="shs">What MausBot runs on, for new turns.</div>${modelBody}`),
+ O(profileO+`<div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="pop" style="top:110px;left:456px;width:280px"><div class="shh" style="padding:6px 16px 0">Model</div><div class="shs" style="padding:2px 16px 4px">For new turns.</div>${modelBody}</div>`));
+
+const vaultAdd=`${[['lock','Login',"A website's username and password"],['key','Secret','An API key or token'],['card','Card','A credit or debit card']].map(([i,a,b])=>`<div class="mi">${ic(i,20)}<div><div>${a}</div><div style="font-size:13px;color:#A1A1A1">${b}</div></div></div>`).join('')}`;
+add('20','Sheet · Add to Vault',[
+ 'Folded: a bottom sheet from the + on the Vault screen.',
+ 'Unfolded: a small menu hanging from the + at the top of the Vault list.'],
+ sheetC(`<div class="shh">Add to Vault</div>${vaultAdd}`, bar(ic('back'),'',ic('plus'))+`<div class="ttl">Vault</div><div class="body">${vaultRows(false)}</div>`),
+ O(`<div class="row">${rail('settings')}<div class="list"><div class="lh">Vault<div class="ib">${ic('plus')}</div></div><div class="search">${ic('search',16)}Search the Vault</div>${vaultFilters}${vaultRows(true)}</div><div class="col"><div class="body" style="padding:20px 24px;gap:12px">${loginDetail}</div></div></div><div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="pop" style="top:52px;left:16px;width:280px">${vaultAdd}</div>`));
+
+const choiceRows=(rows,sel)=>rows.map(([a,b],i)=>`<div class="mi"><div style="flex:1"><div>${a}</div>${b?`<div style="font-size:13px;color:#A1A1A1">${b}</div>`:''}</div>${i===sel?ic('check',18):''}</div>`).join('');
+const appearO=(pop)=>O(`<div class="row">${rail('settings')}${settingsList('appear')}<div class="col"><div class="body" style="padding:20px 24px;gap:10px"><div style="font:600 22px/28px -apple-system,system-ui">Appearance</div><div class="grp"><div class="rw">${ic('moon',20)}Theme<span class="v">System ${ic('down',16,'#6B6B6B')}</span></div><div class="rw">${ic('type',20)}Text size<span class="v">Default ${ic('down',16,'#6B6B6B')}</span></div></div></div></div></div><div class="scrim" style="background:rgba(0,0,0,.35)"></div>${pop}`);
+add('21','Sheet · Theme',[
+ 'Folded: a bottom sheet, as today.',
+ 'Unfolded: a popover on the Theme row of Settings → Appearance. The note about restarting stays in it.'],
+ sheetC(`<div class="shh">Theme</div><div class="shs">SteinHub restarts to apply a new theme.</div>${choiceRows([['System',"Matches your phone's appearance"],['Dark','Always dark'],['Light','Always light']],0)}`),
+ appearO(`<div class="pop" style="top:120px;left:536px;width:270px"><div class="shs" style="padding:6px 16px">SteinHub restarts to apply a new theme.</div>${choiceRows([['System',"Matches your phone's appearance"],['Dark','Always dark'],['Light','Always light']],0)}</div>`));
+
+add('22','Sheet · Text size',[
+ 'Folded: a bottom sheet, as today.',
+ 'Unfolded: a popover on the Text size row. Each option is drawn at its own size, so it doubles as a preview.'],
+ sheetC(`<div class="shh">Text size</div><div class="shs">On top of your phone's own text size. SteinHub restarts to apply it.</div><div class="mi" style="font-size:13px">Small</div><div class="mi">Default<span style="margin-left:auto">${ic('check',18)}</span></div><div class="mi" style="font-size:18px">Large</div><div class="mi" style="font-size:21px">Extra large</div>`),
+ appearO(`<div class="pop" style="top:140px;left:536px;width:270px"><div class="mi" style="font-size:13px">Small</div><div class="mi">Default<span style="margin-left:auto">${ic('check',18)}</span></div><div class="mi" style="font-size:18px">Large</div><div class="mi" style="font-size:21px">Extra large</div></div>`));
+
+const defBot=`<div class="mi"><div style="flex:1"><div>First in the list</div><div style="font-size:13px;color:#A1A1A1">Now MausBot</div></div>${ic('check',18)}</div>${['m','a','h'].map(k=>`<div class="mi">${av(k,24)}${B[k][2]}</div>`).join('')}`;
+add('23','Sheet · Default bot',[
+ 'Folded: a bottom sheet, as today.',
+ 'Unfolded: a popover on the Default bot row in Settings → Bots.'],
+ sheetC(`<div class="shh">Default bot</div><div class="shs">A new chat starts with this bot.</div>${defBot}`),
+ O(`<div class="row">${rail('settings')}${settingsList('bots')}<div class="col"><div class="body" style="padding:20px 24px;gap:10px"><div style="font:600 22px/28px -apple-system,system-ui">Bots</div><div class="grp"><div class="rw">${ic('chat',20)}Default bot<span class="v">First in the list ${ic('down',16,'#6B6B6B')}</span></div>${['m','a','h'].map(k=>`<div class="rw">${av(k,28)}<div>${B[k][2]}<span class="s">${B[k][3]}</span></div><span class="v">${ic('right',16,'#6B6B6B')}</span></div>`).join('')}</div></div></div></div><div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="pop" style="top:120px;left:526px;width:270px">${defBot}</div>`));
+
+const times=(sel)=>['21:00','21:30','22:00','22:30','23:00','23:30'].map(t=>`<div class="mi" style="${t===sel?'background:#1F1F1F;border-radius:10px;margin:0 6px;padding:9px 10px':''}">${t}${t===sel?`<span style="margin-left:auto">${ic('check',16)}</span>`:''}</div>`).join('');
+add('24','Sheet · Quiet hours time',[
+ 'Folded: the sheet\'s height is capped below the camera (today "Quiet from" runs under it), and it opens scrolled to the current time.',
+ 'Unfolded: one popover with From and Until side by side, instead of two sheets in a row.'],
+ sheetC(`<div class="shh">Quiet from</div>${['21:00','21:30','22:00','22:30','23:00','23:30','00:00'].map(t=>`<div class="mi"${t==='22:00'?' style="background:#1F1F1F;border-radius:10px;margin:0 8px;padding:9px 12px"':''}>${t}${t==='22:00'?`<span style="margin-left:auto">${ic('check',18)}</span>`:''}</div>`).join('')}`),
+ O(`<div class="row">${rail('settings')}${settingsList('notif')}<div class="col"><div class="body" style="padding:20px 24px;gap:10px"><div style="font:600 22px/28px -apple-system,system-ui">Notifications</div><div class="ov" style="padding:2px 2px 0">Quiet hours</div><div class="grp"><div class="rw">${ic('moon',20)}<div style="flex:1">Quiet hours<span class="s">Silent, no banner</span></div><span class="tg on"></span></div><div class="rw">From<span class="v">22:00</span></div><div class="rw">Until<span class="v">07:00</span></div></div></div></div></div><div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="pop" style="top:64px;left:456px;width:330px;flex-direction:row;padding:8px 0"><div style="flex:1"><div class="ov" style="padding:4px 16px">From</div>${times('22:00')}</div><div style="width:1px;background:#242424"></div><div style="flex:1"><div class="ov" style="padding:4px 16px">Until</div>${times('23:00').replace('23:00','07:00')}</div></div>`));
+
+/* 25 */
+const steps=`<div class="grp" style="padding:14px;display:flex;flex-direction:column;gap:10px"><div style="font-size:13px;color:#A1A1A1">On your computer</div><div class="step"><i>1</i>Open OpenMausBot</div><div class="step"><i>2</i>Go to Settings → Phone &amp; devices</div><div class="step"><i>3</i>Choose Pair a phone to show a code</div></div>`;
+add('25','Onboarding',[
+ 'Folded: the close button floats under the camera, and the steps card and Pair button stop at the control column. No tab bar until the phone is paired.',
+ 'Unfolded: two halves. The welcome and the three steps are on the left; the camera viewfinder is open on the right, ready to scan the QR code, so pairing takes one step fewer. "Enter code manually" is under the viewfinder.'],
+ C(bar('','',ic('plus',22,'#A1A1A1').replace('M12 5v14M5 12h14','M6 6l12 12M18 6 6 18'))+`<div class="body" style="align-items:center;justify-content:center;gap:10px;text-align:center">${ic('hub',56,'#fff',1.4)}<div style="font:600 30px/36px -apple-system,system-ui">SteinHub</div><div class="t2" style="font-size:15px">Your OpenMausBot bots, in your pocket.</div><div style="height:10px"></div><div style="align-self:stretch;text-align:left">${steps}</div><span class="btn p" style="flex:none;align-self:stretch">${ic('qr',18,'#000')}Pair with your computer</span><div style="font-size:14px;color:#A1A1A1">Enter code manually</div></div>`),
+ O(`<div class="row"><div class="col" style="justify-content:center;padding:0 40px;gap:12px">${ic('hub',56,'#fff',1.4)}<div style="font:600 30px/36px -apple-system,system-ui">SteinHub</div><div class="t2" style="font-size:15px">Your OpenMausBot bots, in your pocket.</div>${steps}</div><div class="col" style="align-items:center;justify-content:center;gap:14px;border-left:1px solid #242424"><div class="qr"><svg width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M14 54V30a16 16 0 0 1 16-16h24M166 14h24a16 16 0 0 1 16 16v24M206 166v24a16 16 0 0 1-16 16h-24M54 206H30a16 16 0 0 1-16-16v-24"/></svg></div><div style="font-size:15px">Point the camera at the code on your computer</div><div style="font-size:14px;color:#A1A1A1">Enter code manually</div></div></div>`,'',false));
+
+const H=(top,bottom)=>`<div class="ph o rr"><div class="keep"></div>${status()}<div class="fold" style="border-top:2px solid rgba(108,168,255,.6)"></div><div class="app" style="flex-direction:column"><div style="height:333px;display:flex;flex-direction:column">${top}</div><div style="flex:1;display:flex;flex-direction:column">${bottom}</div></div></div>`;
+S.find(x=>x.n==='15').h=H(`${bar(ic('back'),"MausBot's browser",'')}<div style="flex:1;display:flex;padding:0 14px 10px">${ghPage}</div>`,`<div style="display:flex;align-items:center;gap:12px;padding:18px 24px 0"><span class="dt" style="background:#6CA8FF"></span><div style="flex:1"><div style="font-size:15px">Waiting for you · github.com/login</div><div class="t2">Mac helper needs you to sign in to push the cleanup script.</div></div></div><div style="flex:1"></div><div class="btns" style="padding:0 24px 22px"><span class="btn s">Done</span><span class="btn p">${ic('take',16,'#000')}Take over</span></div>`);
+const out=document.getElementById('out');
+let h='';
+for(const s of S){
+  if(s.n==='16')h+='<h2>Sheets</h2>';
+  if(s.n==='01')h+='<h2>Screens</h2>';
+  h+=`<section><h3><b>${s.n}</b>${s.title}</h3><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul><div class="pair"><div>${sc(s.c,466,678,.4)}<div class="cap">Closed · 466 × 678</div></div><div>${sc(s.o,951,669,.52)}<div class="cap">Open · 951 × 669</div></div>${s.h?`<div>${sc(s.h,951,669,.52)}<div class="cap">Half-open · page above the fold, controls below</div></div>`:''}</div></section>`;
+}
+out.innerHTML=h;
+</script>
+</body>
+</html>

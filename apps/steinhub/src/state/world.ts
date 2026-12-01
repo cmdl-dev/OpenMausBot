@@ -17,6 +17,8 @@ import {
   type ComputerView,
   type EngineView,
   type HostView,
+  type GroupView,
+  groupView,
   type MessageView,
   type PersonView,
   type ThreadView,
@@ -25,7 +27,10 @@ import type { Status } from "@/theme";
 
 export interface ThreadDetail {
   thread: ThreadView | null;
+  /** The bot the conversation is with; in a group chat, the member answering now or else the first. */
   bot: BotView | null;
+  /** Set when the conversation is a group chat's. */
+  group: GroupView | null;
   messages: MessageView[];
   loaded: boolean;
   hasMore: boolean;
@@ -52,6 +57,7 @@ export interface World {
   computersPartial: boolean;
   /** What a bot's model can be switched to. */
   engines: EngineView[];
+  groups: GroupView[];
   detail(threadId: string | undefined): ThreadDetail;
   bot(botId: string | undefined): BotView | null;
 }
@@ -87,11 +93,13 @@ function demoWorld(): World {
     computers: sample.computers,
     computersPartial: false,
     engines: SAMPLE_ENGINES,
+    groups: [],
     detail(threadId) {
       const thread = sample.threadById(threadId);
       return {
         thread,
         bot: sample.botById(thread.botId),
+        group: null,
         messages: thread.id === "lease" ? sample.leaseMessages : thread.id === "downloads" ? sample.downloadsMessages : [],
         loaded: true,
         hasMore: false,
@@ -108,6 +116,7 @@ export function useWorld(): World {
     if (mode !== "live" || !session) return demoWorld();
     const bots = world.bots.map((bot, index) => botView(bot, index, world.modelLabels));
     const threads = threadViews(world.bots);
+    const groups = world.groups.map(groupView);
     const hostName = world.host?.serverName ?? session.serverName;
     const version = world.host?.version;
     const status = LINK_STATUS[link];
@@ -142,16 +151,26 @@ export function useWorld(): World {
       ],
       computersPartial: true,
       engines: world.engines,
+      groups,
       detail(threadId) {
         const owner = threadId ? taskOf(world.bots, threadId) : null;
+        const group = threadId && !owner ? (groups.find((candidate) => candidate.threadId === threadId) ?? null) : null;
         const state = threadId ? world.threads[threadId] : undefined;
+        const groupBot = group ? (findBot(group.busyBotId ?? undefined) ?? findBot(group.memberIds[0])) : null;
         return {
-          thread: threads.find((thread) => thread.id === threadId) ?? (owner ? { id: owner.task.threadId, title: owner.task.title, botId: owner.bot.id, group: "Today" } : null),
-          bot: findBot(owner?.bot.id),
+          thread:
+            threads.find((thread) => thread.id === threadId) ??
+            (owner
+              ? { id: owner.task.threadId, title: owner.task.title, botId: owner.bot.id, group: "Today" }
+              : group && groupBot
+                ? { id: group.threadId, title: group.name, botId: groupBot.id, group: "Today" }
+                : null),
+          bot: group ? groupBot : findBot(owner?.bot.id),
+          group,
           messages: messageViews(state?.messages ?? [], {
             streaming: threadId ? world.streaming[threadId] : undefined,
             pending: threadId ? world.pending[threadId] : undefined,
-            busy: owner?.task.busy === true,
+            busy: owner?.task.busy === true || group?.working === true,
           }),
           loaded: state?.loaded === true,
           hasMore: state?.hasMore === true,

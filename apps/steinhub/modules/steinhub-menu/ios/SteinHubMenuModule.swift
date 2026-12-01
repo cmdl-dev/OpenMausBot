@@ -21,6 +21,14 @@ public class SteinHubMenuModule: Module {
       let point = TouchRecorder.recent() ?? CGPoint(x: x, y: y)
       EditMenu.present(in: root, at: point, items: items) { promise.resolve($0) }
     }.runOnQueue(.main)
+
+    View(MenuButtonView.self) {
+      Prop("items") { (view: MenuButtonView, items: [MenuItem]) in view.items = items }
+      Prop("symbol") { (view: MenuButtonView, symbol: String) in view.symbol = symbol }
+      Prop("label") { (view: MenuButtonView, label: String) in view.button.accessibilityLabel = label }
+      Prop("color") { (view: MenuButtonView, color: UIColor?) in view.button.tintColor = color }
+      Events("onSelect")
+    }
   }
 
   private static func rootView() -> UIView? {
@@ -151,5 +159,33 @@ private final class TouchRecorder: UIGestureRecognizer, UIGestureRecognizerDeleg
 
   func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
     true
+  }
+}
+
+/// A button that opens the system's pull-down menu on tap, as the "…" buttons in Mail and Files do.
+final class MenuButtonView: ExpoView {
+  let button = UIButton(type: .system)
+  let onSelect = EventDispatcher()
+
+  var items: [MenuItem] = [] { didSet { rebuild() } }
+  var symbol = "ellipsis" {
+    didSet { button.setImage(UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal) }
+  }
+
+  required init(appContext: AppContext? = nil) {
+    super.init(appContext: appContext)
+    button.showsMenuAsPrimaryAction = true
+    button.setImage(UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
+    button.frame = bounds
+    button.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    addSubview(button)
+  }
+
+  private func rebuild() {
+    button.menu = UIMenu(children: items.enumerated().map { index, item in
+      UIAction(title: item.title, image: item.icon.flatMap { UIImage(systemName: $0) }) { [weak self] _ in
+        self?.onSelect(["index": index])
+      }
+    })
   }
 }

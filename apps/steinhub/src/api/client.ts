@@ -1,5 +1,6 @@
 import type {
   BotsResponse,
+  RoomCreateResponse,
   BotUpdateResponse,
   CompanionEndpointsSnapshot,
   InstancesResponse,
@@ -12,7 +13,7 @@ import type { BrowserLiveAction, BrowserLiveEvent } from "@openmausbot/phone-pro
 import type { InboxView } from "@openmausbot/phone-protocol/inbox.ts";
 import type { Routine, RoutineRun } from "@openmausbot/phone-protocol/routines.ts";
 import type { WidgetValues } from "@openmausbot/phone-protocol/widget.ts";
-import type { ServerFrame, WireBot, WireMessage } from "@openmausbot/phone-protocol/wire.ts";
+import type { ServerFrame, WireBot, WireGroup, WireMessage } from "@openmausbot/phone-protocol/wire.ts";
 import { createSseParser } from "@/api/sse";
 import type { Transport } from "@/api/transport";
 
@@ -141,6 +142,37 @@ export interface MemoryDocReply {
   exists: boolean;
 }
 
+/** One template in the team library's catalog, fetched from GitHub by the computer. */
+export interface TemplateEntry {
+  slug: string;
+  name: string;
+  summary: string;
+  category: string;
+  outcome?: string;
+  setupMinutes?: number;
+  featured?: boolean;
+  /** How many bots it adds. */
+  members: number;
+  skills: string[];
+  requires?: { apps?: string[] };
+}
+
+export interface TemplateCatalog {
+  repositoryUrl?: string;
+  teams: TemplateEntry[];
+}
+
+/** A template as the computer serves it: sent back unchanged to add it. Its format is read by `templatePreview`. */
+export type TemplateDocument = Record<string, unknown>;
+
+export interface TemplateAdded {
+  name: string;
+  section?: string;
+  bots: WireBot[];
+  groups?: WireGroup[];
+  alreadyAdded?: boolean;
+}
+
 export interface StreamFrame {
   frame: ServerFrame;
   /** The SSE `id`, the cursor a reconnect resumes from. */
@@ -194,6 +226,18 @@ export function desktopClient(transport: Transport) {
       transport.request<BotUpdateResponse>("PATCH", `/api/bots/${id(botId)}`, { modelSelection, requireAvailableModel: true }),
     markRead: (botId: string, threadId: string) => transport.request<{ bot: WireBot }>("POST", `/api/bots/${id(botId)}/read`, { threadId }),
     deleteBot: (botId: string) => transport.request<unknown>("DELETE", `/api/bots/${id(botId)}`),
+    /** A bot made from the computer's New bot defaults, which it applies to a paired device's empty request. */
+    createBot: (bot: { name?: string; section?: string }) => transport.request<{ bot: WireBot; paused?: true }>("POST", "/api/bots", bot),
+    createDepartment: (department: { name: string; botIds: string[] }) =>
+      transport.request<{ sections: string[]; bots?: WireBot[] }>("POST", "/api/sidebar-sections", department),
+    createGroup: (group: { memberIds: string[]; name?: string; section?: string; setup: { bulletin: string; defaultResponder: { kind: "auto" } } }) =>
+      transport.request<RoomCreateResponse>("POST", "/api/groups", group),
+    sendGroup: (groupId: string, message: { text: string; threadId: string; sendId: string; mode: "chat" }) =>
+      transport.request<SendReply>("POST", `/api/groups/${id(groupId)}/messages`, message),
+    interruptGroup: (groupId: string, threadId: string) => transport.request<unknown>("POST", `/api/groups/${id(groupId)}/interrupt`, { threadId }),
+    templates: () => transport.request<TemplateCatalog>("GET", "/api/team-library/catalog"),
+    template: (slug: string) => transport.request<TemplateDocument>("GET", `/api/team-library/teams/${id(slug)}`),
+    addTemplate: (document: TemplateDocument) => transport.request<TemplateAdded>("POST", "/api/teams/import?mode=add", document),
     send: (botId: string, message: { text: string; threadId: string; sendId: string }) =>
       transport.request<SendReply>("POST", `/api/bots/${id(botId)}/messages`, message),
     pressWidget: (botId: string, press: { threadId: string; sendId: string; widgetAction: WidgetPress }) =>

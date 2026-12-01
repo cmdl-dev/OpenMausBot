@@ -58,3 +58,12 @@ test("the chat has no Paste image button; iOS's own Paste handles images", async
 
   expect(screen.queryByLabelText("Paste image")).toBeNull();
 });
+
+test("the … menu sits beside the SteinHub title on the chats list", async () => {
+  await renderRouter(duoApp, { initialUrl: "/" });
+
+  expect(await screen.findByText("SteinHub")).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText("More"));
+
+  for (const title of ["New Bot", "New group chat", "Create department", "Templates"]) expect(await screen.findByText(title)).toBeTruthy();
+});

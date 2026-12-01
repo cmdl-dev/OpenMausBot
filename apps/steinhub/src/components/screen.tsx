@@ -19,6 +19,11 @@ export interface ScreenProps {
 
 const FooterInsetContext = createContext(0);
 
+/** How far a control floating over the content must sit up to clear a floating footer. */
+export function useFooterInset(): number {
+  return useContext(FooterInsetContext);
+}
+
 export function FooterSpace() {
   return <View style={{ height: useContext(FooterInsetContext) }} />;
 }

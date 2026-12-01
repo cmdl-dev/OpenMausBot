@@ -1,21 +1,23 @@
 import { router, type Href } from "expo-router";
-import { ChevronDown, ChevronRight, Ellipsis, Folder, FolderPlus, Plus, type LucideIcon } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Ellipsis, Folder, FolderPlus, Plus, Users, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { StatusDot } from "@/components/status";
 import { Txt } from "@/components/text";
 import { useBotCommands } from "@/state/bot-commands";
-import { ago, type BotSection, type BotView, type FolderView, type ThreadView } from "@/state/views";
+import { ago, type BotSection, type BotView, type FolderView, type GroupView, type ThreadView } from "@/state/views";
 import { useWorld } from "@/state/world";
 import { colors, radius, size, space } from "@/theme";
 
 const THREADS_SHOWN = 8;
+const GROUP_CHATS = "Group chats";
 
 export function ChatsList({ query, onGo }: { query: string; onGo: (href: Href) => void }) {
   const world = useWorld();
   const commands = useBotCommands();
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [groupsFolded, setGroupsFolded] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
   const threadsOf = (bot: BotView) => world.threads.filter((thread) => thread.botId === bot.id);
@@ -42,9 +44,16 @@ export function ChatsList({ query, onGo }: { query: string; onGo: (href: Href) =
     return next;
   }
 
+  const groupsFound = needle ? world.groups.filter((group) => group.name.toLowerCase().includes(needle)) : world.groups;
+  const memberNames = (group: GroupView) => group.memberIds.flatMap((memberId) => world.bot(memberId)?.name ?? []).join(", ");
+  const groupRows = groupsFound.map((group) => (
+    <GroupRow key={group.id} group={group} members={memberNames(group)} onPress={() => onGo({ pathname: "/chat/[id]", params: { id: group.threadId } })} />
+  ));
+
   if (found) {
-    return found.length ? (
+    return found.length || groupsFound.length ? (
       <View style={styles.results}>
+        {groupRows}
         {found.map((thread) => (
           <ThreadRow key={thread.id} thread={thread} onPress={() => onGo({ pathname: "/chat/[id]", params: { id: thread.id } })} />
         ))}
@@ -94,7 +103,53 @@ export function ChatsList({ query, onGo }: { query: string; onGo: (href: Href) =
           </View>
         );
       })}
+      {groupRows.length ? (
+        <View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={GROUP_CHATS}
+            accessibilityState={{ expanded: !groupsFolded }}
+            onPress={() => setGroupsFolded((folded) => !folded)}
+            style={styles.sectionHeader}
+          >
+            <Txt variant="overline" tone="secondary" style={styles.fill}>
+              {GROUP_CHATS}
+            </Txt>
+            {groupsFolded ? (
+              <ChevronRight size={14} color={colors.text3} strokeWidth={size.iconStroke} />
+            ) : (
+              <ChevronDown size={14} color={colors.text3} strokeWidth={size.iconStroke} />
+            )}
+          </Pressable>
+          {groupsFolded ? null : groupRows}
+        </View>
+      ) : null}
     </View>
+  );
+}
+
+function GroupRow({ group, members, onPress }: { group: GroupView; members: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${group.name}, group chat`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.groupRow, pressed && styles.pressed]}
+    >
+      <View style={styles.groupIcon}>
+        <Users size={16} color={colors.text2} strokeWidth={size.iconStroke} />
+      </View>
+      <View style={styles.fill}>
+        <Txt variant="callout" weight={group.unread ? "600" : "500"} numberOfLines={1}>
+          {group.name}
+        </Txt>
+        {members ? (
+          <Txt variant="caption" weight="400" tone="tertiary" numberOfLines={1}>
+            {members}
+          </Txt>
+        ) : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -265,6 +320,8 @@ const styles = StyleSheet.create({
   noResults: { paddingHorizontal: space[4], paddingTop: space[2] },
   sectionHeader: { flexDirection: "row", alignItems: "center", minHeight: size.tap, paddingHorizontal: space[4], paddingTop: space[3] },
   pressed: { backgroundColor: colors.surface2 },
+  groupRow: { flexDirection: "row", alignItems: "center", gap: space[2], marginHorizontal: space[1], paddingHorizontal: space[2], minHeight: 52, borderRadius: radius.md },
+  groupIcon: { width: size.avatarSm, height: size.avatarSm, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface2 },
   botRow: { flexDirection: "row", alignItems: "center", marginHorizontal: space[1], minHeight: 52 },
   chevron: { width: 22, height: size.tap, alignItems: "center", justifyContent: "center" },
   botMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: space[2], paddingVertical: space[1], paddingHorizontal: space[1], borderRadius: radius.md },

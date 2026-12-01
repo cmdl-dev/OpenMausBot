@@ -21,6 +21,17 @@ export function useChrome(): Chrome {
   return { sideColumn: insets.right, wide: insets.right > 0 && width >= layout.wideFrom };
 }
 
+/**
+ * Unfolded, a conversation keeps the width it has beside the open list even with the list hidden, so sliding the
+ * list never rewraps its messages or moves the reader's place.
+ */
+export function useThreadWidth(): number | undefined {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { sideColumn, wide } = useChrome();
+  return wide ? width - insets.left - sideColumn - layout.listColumn : undefined;
+}
+
 export interface ListColumn {
   open: boolean;
   toggle: () => void;

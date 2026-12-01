@@ -12,6 +12,7 @@ import {
   type SignInRequestCardData,
   type Surface,
   type WireBot,
+  type WireGroup,
   type WireMessage,
   type WireTask,
 } from "@openmausbot/phone-protocol/wire.ts";
@@ -59,6 +60,30 @@ export interface EngineView {
 }
 
 export type ThreadGroup = "Today" | "Yesterday" | "Earlier";
+
+export interface GroupView {
+  id: string;
+  name: string;
+  /** Its open conversation. */
+  threadId: string;
+  memberIds: string[];
+  unread: boolean;
+  working: boolean;
+  /** The member answering now. */
+  busyBotId: string | null;
+}
+
+export function groupView(group: WireGroup): GroupView {
+  return {
+    id: group.id,
+    name: group.name,
+    threadId: group.threadId,
+    memberIds: group.memberIds,
+    unread: group.unread,
+    working: group.working,
+    busyBotId: group.busyBotId ?? null,
+  };
+}
 
 export interface ThreadView {
   id: string;
@@ -179,6 +204,8 @@ export type MessageView =
       messageId?: string;
       /** A note the bot posted with notify_person. */
       alert?: { title: string };
+      /** In a group chat, the member who wrote it. */
+      authorId?: string;
     }
   | { id: string; from: "working" }
   | HandoffView
@@ -453,6 +480,7 @@ export function messageViews(
       messageId: message.id,
       ...(images.length ? { images } : {}),
       ...(message.alert ? { alert: { title: message.alert.title } } : {}),
+      ...(message.from ? { authorId: message.from.botId } : {}),
     });
   }
   for (const send of extras.pending ?? []) {

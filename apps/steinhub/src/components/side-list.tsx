@@ -1,11 +1,12 @@
 import type { Href } from "expo-router";
 import { Search, X } from "lucide-react-native";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Easing, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListColumnProvider, useChrome } from "@/components/chrome";
+import { ListSlideProvider, SlidePane, SlidingColumn } from "@/components/sliding-column";
 import { Txt } from "@/components/text";
-import { colors, layout, motion, radius, size, space, type } from "@/theme";
+import { colors, radius, size, space, type } from "@/theme";
 
 export interface ListSearch {
   prompt: string;
@@ -87,15 +88,28 @@ function SearchField({ search, closeButton }: { search: ListSearch; closeButton:
   );
 }
 
+export function ListHeading({ title, accessory }: { title: string; accessory?: ReactNode }) {
+  return (
+    <View style={styles.heading}>
+      <Txt variant="display" numberOfLines={1} style={styles.headingText}>
+        {title}
+      </Txt>
+      {accessory}
+    </View>
+  );
+}
+
 export interface SideListProps {
   title: string;
+  /** Beside the title, at the far edge: the Chats list's "…" menu. */
+  titleAccessory?: ReactNode;
   prompt: string;
   renderList: (query: string, onGo: (href: Href) => void) => ReactNode;
   onGo: (href: Href) => void;
   children: ReactNode;
 }
 
-export function WithSideList({ title, prompt, renderList, onGo, children }: SideListProps) {
+export function WithSideList({ title, titleAccessory, prompt, renderList, onGo, children }: SideListProps) {
   const { wide } = useChrome();
   const [open, setOpen] = useState(true);
   const [query, setQuery] = useState("");
@@ -120,54 +134,46 @@ export function WithSideList({ title, prompt, renderList, onGo, children }: Side
   }, [emptySearch]);
 
   return (
-    <ListColumnProvider value={{ open, toggle: () => setOpen((value) => !value) }}>
+    <ListColumnProvider
+      value={{
+        open,
+        toggle: () => {
+          setOpen((value) => !value);
+        },
+      }}
+    >
       <ListSearchContext.Provider value={search}>
-        <View style={styles.row}>
-          {wide ? (
-            <SlidingColumn open={open}>
-              <SafeAreaView style={styles.fill} edges={["top", "bottom"]}>
-                <View style={styles.fill}>
-                  <Txt variant="display" style={styles.title}>
-                    {title}
-                  </Txt>
-                  <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                    {renderList(query, onGo)}
-                  </ScrollView>
-                  <View style={styles.columnSearch}>
-                    <SearchLauncher search={search} />
+        <ListSlideProvider open={wide && open}>
+          <View style={styles.row}>
+            <SlidePane>{children}</SlidePane>
+            {wide ? (
+              <SlidingColumn open={open}>
+                <SafeAreaView style={styles.fill} edges={["top", "bottom"]}>
+                  <View style={styles.fill}>
+                    <ListHeading title={title} accessory={titleAccessory} />
+                    <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+                      {renderList(query, onGo)}
+                    </ScrollView>
+                    <View style={styles.columnSearch}>
+                      <SearchLauncher search={search} />
+                    </View>
                   </View>
-                </View>
-              </SafeAreaView>
-            </SlidingColumn>
-          ) : null}
-          <View style={styles.fill}>{children}</View>
-        </View>
-        {searching ? <SearchField search={search} closeButton={wide && open} /> : null}
+                </SafeAreaView>
+              </SlidingColumn>
+            ) : null}
+          </View>
+          {searching ? <SearchField search={search} closeButton={wide && open} /> : null}
+        </ListSlideProvider>
       </ListSearchContext.Provider>
     </ListColumnProvider>
-  );
-}
-
-function SlidingColumn({ open, children }: { open: boolean; children: ReactNode }) {
-  const shown = useRef(new Animated.Value(open ? 1 : 0)).current;
-  useEffect(() => {
-    Animated.timing(shown, { toValue: open ? 1 : 0, duration: motion.durSlow, easing: Easing.bezier(...motion.easing), useNativeDriver: false }).start();
-  }, [open, shown]);
-  const width = shown.interpolate({ inputRange: [0, 1], outputRange: [0, layout.listColumn] });
-  const translateX = shown.interpolate({ inputRange: [0, 1], outputRange: [-layout.listColumn, 0] });
-  return (
-    <Animated.View style={[styles.clip, { width }]}>
-      <Animated.View style={[styles.list, { transform: [{ translateX }] }]}>{children}</Animated.View>
-    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: "row", backgroundColor: colors.bg },
   fill: { flex: 1 },
-  clip: { overflow: "hidden" },
-  list: { flex: 1, width: layout.listColumn, backgroundColor: colors.bgRaised, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.border },
-  title: { paddingHorizontal: space[4], paddingTop: space[4], paddingBottom: space[2] },
+  heading: { flexDirection: "row", alignItems: "center", paddingLeft: space[4], paddingRight: space[2], paddingTop: space[4], paddingBottom: space[2] },
+  headingText: { flex: 1 },
   content: { paddingBottom: space[6] },
   fieldRow: { paddingLeft: space[3], flexDirection: "row", alignItems: "center", gap: space[3] },
   close: {

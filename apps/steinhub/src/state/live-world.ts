@@ -1,7 +1,7 @@
 import type { InboxRow, InboxView } from "@openmausbot/phone-protocol/inbox.ts";
 import type { BotsResponse, CompanionEndpointsSnapshot, InstancesResponse, WireMessagePage } from "@openmausbot/phone-protocol/responses.ts";
 import type { Routine, RoutineRun } from "@openmausbot/phone-protocol/routines.ts";
-import type { ServerFrame, WireBot, WireMessage } from "@openmausbot/phone-protocol/wire.ts";
+import type { ServerFrame, WireBot, WireGroup, WireMessage } from "@openmausbot/phone-protocol/wire.ts";
 import type { RoutinesReply } from "@/api/client";
 import type { EngineView } from "@/state/views";
 
@@ -26,6 +26,8 @@ export interface PendingSend {
 
 export interface LiveWorld {
   bots: WireBot[];
+  /** Group chats: several bots in one conversation. */
+  groups: WireGroup[];
   /** The computer's sidebar sections, in its order. */
   sections: string[];
   threads: Record<string, ThreadState>;
@@ -44,6 +46,7 @@ export interface LiveWorld {
 
 export const emptyWorld: LiveWorld = {
   bots: [],
+  groups: [],
   sections: [],
   threads: {},
   streaming: {},
@@ -73,6 +76,16 @@ export type WorldAction =
   | { type: "frame"; frame: ServerFrame };
 
 const MAX_MESSAGES = 400;
+
+/** A group frame can carry only what changed, so it merges into the group already known; its first frame is whole. */
+export function groupsWithFrame(groups: readonly WireGroup[], group: WireGroup): WireGroup[] {
+  const { messages: _messages, hasMore: _more, activeLeafId: _leaf, ...fields } = group as WireGroup & { messages?: unknown; hasMore?: unknown; activeLeafId?: unknown };
+  const index = groups.findIndex((existing) => existing.id === fields.id);
+  if (index === -1) return [...groups, fields];
+  const next = groups.slice();
+  next[index] = { ...groups[index], ...fields };
+  return next;
+}
 
 function upsert<T>(items: readonly T[], item: T, same: (a: T, b: T) => boolean): T[] {
   const index = items.findIndex((existing) => same(existing, item));
@@ -139,6 +152,7 @@ export function worldReducer(world: LiveWorld, action: WorldAction): LiveWorld {
       return {
         ...world,
         bots: action.reply.bots.map(({ messages: _messages, hasMore: _more, activeLeafId: _leaf, ...bot }) => bot),
+        groups: (action.reply.groups ?? []).map(({ messages: _messages, hasMore: _more, activeLeafId: _leaf, ...group }) => group),
         sections: action.reply.sections,
       };
     case "instances": {
@@ -208,6 +222,14 @@ export function worldReducer(world: LiveWorld, action: WorldAction): LiveWorld {
           return { ...world, sections: frame.sections };
         case "bot.deleted":
           return { ...world, bots: world.bots.filter((bot) => bot.id !== frame.botId) };
+        case "group":
+          return { ...world, groups: groupsWithFrame(world.groups, frame.group) };
+        case "group.deleted":
+          return { ...world, groups: world.groups.filter((group) => group.id !== frame.groupId) };
+        case "groups.order": {
+          const rank = new Map(frame.groupIds.map((groupId, index) => [groupId, index]));
+          return { ...world, groups: [...world.groups].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9)) };
+        }
         case "bots.order": {
           const rank = new Map(frame.botIds.map((botId, index) => [botId, index]));
           return { ...world, bots: [...world.bots].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9)) };

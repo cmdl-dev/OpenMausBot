@@ -1,4 +1,6 @@
-import { requireOptionalNativeModule } from "expo";
+import { requireNativeView, requireOptionalNativeModule } from "expo";
+import type { ComponentType } from "react";
+import { Platform, type ColorValue, type ViewProps } from "react-native";
 
 export interface MenuItem {
   title: string;
@@ -22,3 +24,15 @@ export async function showMenu<T extends MenuItem>(point: { x: number; y: number
   const index = await native.show(point.x, point.y, items.map(({ title, icon }) => ({ title, ...(icon ? { icon } : {}) })));
   return index === null ? null : (items[index] ?? null);
 }
+
+export interface MenuButtonProps extends ViewProps {
+  items: MenuItem[];
+  /** The button's SF Symbol. */
+  symbol?: string;
+  label: string;
+  color?: ColorValue;
+  onSelect: (event: { nativeEvent: { index: number } }) => void;
+}
+
+/** A native button that opens the system's pull-down menu; null where this build has none (Android, Expo Go, tests). */
+export const NativeMenuButton: ComponentType<MenuButtonProps> | null = native && Platform.OS === "ios" ? requireNativeView<MenuButtonProps>("SteinHubMenu") : null;

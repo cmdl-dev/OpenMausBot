@@ -66,7 +66,7 @@ async function openPaired(initialUrl: string, routes: Parameters<typeof fakeFetc
     ...routes,
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/bots")).toBe(true));
@@ -76,7 +76,7 @@ async function openPaired(initialUrl: string, routes: Parameters<typeof fakeFetc
 afterEach(() => jest.restoreAllMocks());
 
 test("Settings opens the Vault, which lists logins, secrets and cards by name and filters them", async () => {
-  await openPaired("/settings");
+  await openPaired("/settings?section=privacy");
   await fireEvent.press(await screen.findByText("Vault"));
   expect(screen).toHavePathname("/vault");
   expect(await screen.findByText("zillow.com")).toBeTruthy();

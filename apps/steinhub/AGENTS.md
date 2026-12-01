@@ -18,7 +18,9 @@ apply.
 - **Network:** every request goes through `src/api`. A failure reaches the
   screen as `problemText()`, one sentence in the app's voice.
 - **Tests:** `src/testing/*.test.tsx` render the real `src/app` routes with
-  `expo-router/testing-library`. The drawer layout is swapped for a Stack there
-  because Reanimated 4.7's jest build needs a DOM.
+  `expo-router/testing-library`. The native tabs layout is swapped for a Stack
+  there, because native tabs and header buttons don't render in jest. Pose-specific
+  behaviour (iPhone Duo folded or unfolded) has its own files, set up by
+  `src/testing/duo.ts`; which header buttons show is `columnButtons`.
 - **Checks:** `pnpm steinhub:check` (tsc, oxlint, jest) and `npx expo-doctor`
   in this folder. `pnpm lint` at the root also lints this app.

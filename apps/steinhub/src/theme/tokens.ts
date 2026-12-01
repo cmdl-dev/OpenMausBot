@@ -177,6 +177,11 @@ export const size = {
   iconStroke: 1.75,
 } as const;
 
+export const layout = {
+  wideFrom: 600,
+  listColumn: 300,
+} as const;
+
 export const shadowSheet = {
   shadowColor: "#000000",
   shadowOffset: { width: 0, height: -8 },
@@ -189,5 +194,6 @@ export const motion = {
   easing: [0.2, 0, 0, 1] as const,
   durFast: 120,
   durBase: 220,
+  durSlow: 320,
   caretBlink: 1000,
 } as const;

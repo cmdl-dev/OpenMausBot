@@ -43,7 +43,7 @@ export default function BotProfileScreen() {
             {bot.state.label} · {world.host.name}
           </Txt>
         </View>
-        <Button label="New chat" small onPress={() => router.navigate({ pathname: "/", params: { bot: bot.id } })} />
+        <Button label="New chat" small onPress={() => router.navigate({ pathname: "/new", params: { bot: bot.id } })} />
       </View>
 
       <SectionLabel>Setup</SectionLabel>

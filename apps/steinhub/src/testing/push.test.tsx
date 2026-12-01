@@ -77,7 +77,7 @@ async function open(initialUrl: string) {
     },
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   return { desktop, registrations };

@@ -65,13 +65,18 @@ export default function InboxScreen() {
   return (
     <Screen
       header={
-        <PageTopBar
-          leading="menu"
-          action={live && world.inbox.some((row) => row.unread) ? { icon: Check, label: "Mark all as read", plain: true, onPress: () => void markAll() } : undefined}
-        />
+<PageTopBar leading="menu" />
       }
     >
       <LargeTitle>Inbox</LargeTitle>
+      {live && world.inbox.some((row) => row.unread) ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Mark all as read" onPress={() => void markAll()} hitSlop={6} style={styles.markAll}>
+          <Check size={16} color={colors.text2} strokeWidth={size.iconStroke} />
+          <Txt variant="subhead" tone="secondary">
+            Mark all as read
+          </Txt>
+        </Pressable>
+      ) : null}
       {error ? (
         <Txt variant="footnote" style={styles.error}>
           {error}
@@ -271,6 +276,7 @@ function MessageRow({ row, world, now }: { row: InboxRow; world: World; now: num
 }
 
 const styles = StyleSheet.create({
+  markAll: { flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start", marginHorizontal: space[4], marginBottom: space[2] },
   fill: { flex: 1 },
   segments: {
     flexDirection: "row",

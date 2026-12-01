@@ -31,7 +31,7 @@ export default function BotPickerSheet() {
             key={bot.id}
             accessibilityRole="button"
             accessibilityState={{ selected: bot.id === selectedId }}
-            onPress={() => router.dismissTo({ pathname: "/", params: { bot: bot.id } })}
+            onPress={() => router.dismissTo({ pathname: "/new", params: { bot: bot.id } })}
             style={({ pressed }) => [styles.bot, bot.id === selectedId && styles.botSelected, pressed && styles.pressed]}
           >
             <Avatar bot={bot} label={bot.glyph} tint={bot.tint} />

@@ -54,7 +54,7 @@ async function openApps() {
     "POST /api/connectors/gmail/authorize": (call: Call) => jsonResponse(200, { url: `https://connect.example.com/gmail?alias=${(call.body as { alias: string }).alias}` }),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/apps" });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl: "/apps" });
   expect(await screen.findByText("Notion")).toBeTruthy();
   return desktop;
 }

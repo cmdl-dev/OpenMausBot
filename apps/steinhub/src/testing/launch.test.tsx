@@ -73,7 +73,7 @@ async function launch(initialUrl: string, bots: WireBot[]) {
     "GET /api/threads/t2/messages": jsonResponse(200, PAGE),
   });
   network.fetch = desktop.fetch;
-  await renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl });
+  await renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl });
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/events")).toBe(true));
   await act(async () => events.frame({ kind: "hello", cursor: "s:1", resumed: false }));
   await waitFor(() => expect(desktop.calls.some((call) => call.path === "/api/bots")).toBe(true));
@@ -91,9 +91,9 @@ test("an app opened onto another screen stays there", async () => {
   expect(screen).toHavePathname("/bot/b2");
 });
 
-test("with no Chief of Staff the app stays on a new chat", async () => {
+test("with no Chief of Staff the app stays on the list of chats", async () => {
   await launch("/", [HELPER]);
-  expect(await screen.findByLabelText("Switch bot, Scout")).toBeTruthy();
+  expect(await screen.findByText("Scout")).toBeTruthy();
   expect(screen).toHavePathname("/");
 });
 

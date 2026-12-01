@@ -8,11 +8,13 @@ import { problemText } from "@/api/errors";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { IconButton } from "@/components/icon-button";
+import { useThreadWidth } from "@/components/chrome";
 import { Composer } from "@/components/composer";
 import { WidgetCard } from "@/components/widget";
 import { Markdown } from "@/components/markdown";
 import { MessageText } from "@/components/message-text";
-import { Screen } from "@/components/screen";
+import { FooterSpace, Screen, useFooterInset } from "@/components/screen";
+import { Slide } from "@/components/sliding-column";
 import { SignInCard } from "@/components/sign-in-card";
 import { Badge, StatusDot } from "@/components/status";
 import { Txt } from "@/components/text";
@@ -33,7 +35,7 @@ export default function ChatScreen() {
 function Thread({ id, target }: { id: string; target?: string }) {
   const world = useWorld();
   const connection = useConnection();
-  const { thread, bot, messages, loaded, hasMore } = world.detail(id);
+  const { thread, bot, group, messages, loaded, hasMore } = world.detail(id);
   const [loadFailure, setLoadFailure] = useState<unknown>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const scroller = useRef<ScrollViewInstance>(null);
@@ -50,9 +52,29 @@ function Thread({ id, target }: { id: string; target?: string }) {
 
   const loadError = loadFailure ? problemText(loadFailure, world.host.name) : null;
 
+  const fromBottom = useRef(0);
+  const viewport = useRef(0);
+  const contentHeight = useRef(0);
+  const threadWidth = useThreadWidth();
+  const column = threadWidth === undefined ? undefined : { width: threadWidth, alignSelf: "center" as const };
+  /* iOS 27.2 on the unfolded iPhone Duo takes a tap along the window's top edge, where the list toggle sits, for a
+   * status bar tap and scrolls the thread to its first message. */
+  const statusBarTapScrolls = !column;
+
   function onScroll({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }: NativeSyntheticEvent<NativeScrollEvent>) {
-    following.current = contentSize.height - contentOffset.y - layoutMeasurement.height < NEAR_BOTTOM;
+    fromBottom.current = contentSize.height - contentOffset.y - layoutMeasurement.height;
+    following.current = fromBottom.current < NEAR_BOTTOM;
     setScrolledUp(!following.current);
+  }
+
+  /** When the thread or its window changes height, keeps the reader's place measured from the newest message. */
+  function keepPlace(height: number, viewportHeight: number) {
+    const changed = height !== contentHeight.current || viewportHeight !== viewport.current;
+    contentHeight.current = height;
+    viewport.current = viewportHeight;
+    if (!changed || (target && reached.current !== target)) return;
+    if (following.current) scroller.current?.scrollToEnd({ animated: false });
+    else scroller.current?.scrollTo({ y: Math.max(0, height - viewportHeight - fromBottom.current), animated: false });
   }
 
   function toBottom() {
@@ -92,7 +114,8 @@ function Thread({ id, target }: { id: string; target?: string }) {
     setSendError(null);
     if (!live) return;
     try {
-      await connection.send(bot.id, thread.id, text);
+      if (group) await connection.sendGroup(group.id, thread.id, text);
+      else await connection.send(bot.id, thread.id, text);
     } catch (error) {
       setSendError(problemText(error, world.host.name));
     }
@@ -115,7 +138,7 @@ function Thread({ id, target }: { id: string; target?: string }) {
 
   if (!thread || !bot) {
     return (
-      <Screen header={<ChatTopBar botName={bot?.name ?? world.host.name} right="new-chat" />}>
+      <Screen header={<ChatTopBar botName={bot?.name ?? world.host.name} />}>
         <Txt variant="subhead" tone="tertiary" style={styles.placeholder}>
           {loadError ?? (live && !loaded ? "Loading…" : "This conversation isn't on the computer any more.")}
         </Txt>
@@ -126,41 +149,43 @@ function Thread({ id, target }: { id: string; target?: string }) {
   return (
     <Screen
       scroll={false}
+      floatingFooter
       header={
-        <ChatTopBar
-          botName={bot.name}
-          subtitle={thread.title}
-          right="new-chat"
-          onPressTitle={() => router.navigate({ pathname: "/bot/[id]", params: { id: bot.id } })}
-        />
+        group ? (
+          <ChatTopBar botName={group.name} subtitle={groupMembers(group.memberIds, world.bot)} />
+        ) : (
+          <ChatTopBar botName={bot.name} subtitle={thread.title} onPressTitle={() => router.navigate({ pathname: "/bot/[id]", params: { id: bot.id } })} />
+        )
       }
       footer={
-        <View>
+        <Slide share={0.5} style={column}>
           {sendError ? (
             <Txt variant="footnote" style={styles.error}>
               {sendError}
             </Txt>
           ) : null}
           <Composer
-            botName={bot.name}
+            botName={group ? group.name : bot.name}
             onSend={send}
-            onStop={live && streaming ? () => void connection.stop(bot.id, thread.id).catch(() => undefined) : undefined}
+            onStop={live && streaming ? () => void (group ? connection.stopGroup(group.id, thread.id) : connection.stop(bot.id, thread.id)).catch(() => undefined) : undefined}
           />
-        </View>
+        </Slide>
       }
     >
-      <View style={styles.fill}>
+      <Slide share={0.5} style={styles.fill}>
         <ScrollView
           ref={scroller}
           testID="thread"
-          style={styles.fill}
+          scrollsToTop={statusBarTapScrolls}
+          style={[styles.fill, column]}
           contentContainerStyle={styles.thread}
           keyboardDismissMode="interactive"
           scrollEventThrottle={64}
           onScroll={onScroll}
-          onContentSizeChange={() => {
-            if (following.current && !(target && reached.current !== target)) scroller.current?.scrollToEnd({ animated: false });
-          }}
+          onScrollEndDrag={onScroll}
+          onMomentumScrollEnd={onScroll}
+          onContentSizeChange={(_width, height) => keepPlace(height, viewport.current)}
+          onLayout={({ nativeEvent }) => keepPlace(contentHeight.current, nativeEvent.layout.height)}
         >
           {hasMore ? (
             <View style={styles.older}>
@@ -199,15 +224,25 @@ function Thread({ id, target }: { id: string; target?: string }) {
               </View>
             ))
           )}
+          <FooterSpace />
         </ScrollView>
-        {scrolledUp ? (
-          <View style={styles.toBottom}>
-            <IconButton icon={ArrowDown} label="Scroll to the latest message" dimension={40} filled onPress={toBottom} />
-          </View>
-        ) : null}
-      </View>
+        {scrolledUp ? <ToBottom onPress={toBottom} /> : null}
+      </Slide>
     </Screen>
   );
+}
+
+function ToBottom({ onPress }: { onPress: () => void }) {
+  const footer = useFooterInset();
+  return (
+    <View style={[styles.toBottom, { bottom: footer + space[3] }]}>
+      <IconButton icon={ArrowDown} label="Scroll to the latest message" dimension={40} filled onPress={onPress} />
+    </View>
+  );
+}
+
+function groupMembers(memberIds: readonly string[], findBot: (botId: string) => BotView | null): string {
+  return memberIds.flatMap((memberId) => findBot(memberId)?.name ?? []).join(", ");
 }
 
 function ReplyHeader({ bot, note, live }: { bot: BotView; note?: string; live?: boolean }) {
@@ -283,12 +318,7 @@ function Handoff({ handoff, teammate }: { handoff: HandoffView; teammate: BotVie
         </Txt>
       ) : null}
       {handoff.result ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen((value) => !value)}
-          style={styles.handoffResult}
-        >
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen((value) => !value)} style={styles.handoffResult}>
           <View style={styles.fill}>
             {open ? (
               <Markdown>{handoff.result}</Markdown>
@@ -343,9 +373,7 @@ function Message({
         </View>
       );
     case "bot":
-      return (
-        <BotReply message={message} bot={bot} />
-      );
+      return <BotReply message={message} bot={findBot(message.authorId) ?? bot} />;
     case "handoff":
       return <Handoff handoff={message} teammate={findBot(message.botId)} />;
     case "signin":

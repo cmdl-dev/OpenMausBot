@@ -65,7 +65,8 @@
       "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
       "^react-native-enriched-markdown$": "<rootDir>/src/testing/mocks/enriched-markdown.tsx",
       "^expo-speech-recognition$": "<rootDir>/src/testing/mocks/expo-speech-recognition.ts",
-      "^expo-notifications$": "<rootDir>/src/testing/mocks/expo-notifications.ts"
+      "^expo-notifications$": "<rootDir>/src/testing/mocks/expo-notifications.ts",
+      "^@/components/sliding-column$": "<rootDir>/src/testing/mocks/sliding-column.tsx"
     },
     "setupFiles": [
       "react-native-gesture-handler/jestSetup"

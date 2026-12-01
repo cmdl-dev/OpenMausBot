@@ -15,7 +15,7 @@ function DrawerWithoutAnimation() {
 }
 
 function render(initialUrl: string) {
-  return renderRouter({ appDir: "src/app", overrides: { "(drawer)/_layout": DrawerWithoutAnimation } }, { initialUrl });
+  return renderRouter({ appDir: "src/app", overrides: { "(tabs)/_layout": DrawerWithoutAnimation } }, { initialUrl });
 }
 
 function saved() {
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 test("the default bot is the one a new chat starts with", async () => {
-  await render("/settings");
+  await render("/settings?section=bots");
   await fireEvent.press(await screen.findByText("Default bot"));
   expect(screen).toHavePathname("/sheets/default-bot");
   await fireEvent.press(screen.getByLabelText("Mobile App"));
@@ -43,8 +43,8 @@ test("the default bot is the one a new chat starts with", async () => {
 test("a new chat opens on the saved default bot", async () => {
   secureValues.set("steinhub.preferences", JSON.stringify({ defaultBot: "mobile-app" }));
   await loadPreferences();
-  await render("/");
-  expect(await screen.findByLabelText("Switch bot, Mobile App")).toBeTruthy();
+  await render("/new");
+  expect(await screen.findByLabelText("Choose a bot, now Mobile App")).toBeTruthy();
 });
 
 test("a new theme is saved and the app restarts to draw it; the current one does nothing", async () => {
@@ -64,7 +64,7 @@ test("a new text size is saved and the app restarts to draw it", async () => {
 });
 
 test("the lock turns on and off only after Face ID or the passcode confirms it", async () => {
-  await render("/settings");
+  await render("/settings?section=privacy");
   const toggle = await screen.findByLabelText("App lock");
   expect(screen.getByText("Face ID lock")).toBeTruthy();
 

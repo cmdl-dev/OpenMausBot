@@ -1,56 +1,26 @@
 import { router, type Href } from "expo-router";
-import type { DrawerContentComponentProps } from "expo-router/drawer";
-import {
-  Blocks,
-  ChevronDown,
-  ChevronRight,
-  Ellipsis,
-  Folder,
-  FolderPlus,
-  Inbox,
-  Monitor,
-  Plus,
-  Search,
-  Settings,
-  Zap,
-  type LucideIcon,
-} from "lucide-react-native";
+import { ChevronDown, ChevronRight, Ellipsis, Folder, FolderPlus, Plus, Users, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
-import { IconButton } from "@/components/icon-button";
-import { CountBadge, StatusDot } from "@/components/status";
+import { StatusDot } from "@/components/status";
 import { Txt } from "@/components/text";
 import { useBotCommands } from "@/state/bot-commands";
-import { useConnection } from "@/state/connection";
-import { ago, initials, type BotSection, type BotView, type FolderView, type ThreadView } from "@/state/views";
+import { ago, type BotSection, type BotView, type FolderView, type GroupView, type ThreadView } from "@/state/views";
 import { useWorld } from "@/state/world";
-import { colors, radius, size, space, type } from "@/theme";
+import { colors, radius, size, space } from "@/theme";
 
 const THREADS_SHOWN = 8;
+const GROUP_CHATS = "Group chats";
 
-export function AppDrawer({ navigation }: DrawerContentComponentProps) {
+export function ChatsList({ query, onGo }: { query: string; onGo: (href: Href) => void }) {
   const world = useWorld();
-  const connection = useConnection();
-  const { session } = connection;
   const commands = useBotCommands();
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [groupsFolded, setGroupsFolded] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const needsYou = world.inboxIsSample ? 0 : world.inbox.filter((row) => row.tab === "needs-you").length;
-  const footer = world.person ?? {
-    name: world.host.name,
-    email: session ? `This phone: ${session.device.name}` : "",
-    initials: initials(world.host.name),
-  };
-
-  function go(href: Href) {
-    navigation.closeDrawer();
-    router.navigate(href);
-  }
 
   const threadsOf = (bot: BotView) => world.threads.filter((thread) => thread.botId === bot.id);
-  const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const found = needle
     ? world.threads.filter((thread) => thread.title.toLowerCase().includes(needle) || (world.bot(thread.botId)?.name.toLowerCase().includes(needle) ?? false))
@@ -58,13 +28,13 @@ export function AppDrawer({ navigation }: DrawerContentComponentProps) {
 
   function openBot(bot: BotView) {
     const latest = threadsOf(bot)[0]?.id ?? bot.threadId;
-    if (latest) go({ pathname: "/chat/[id]", params: { id: latest } });
-    else go({ pathname: "/", params: { bot: bot.id } });
+    if (latest) onGo({ pathname: "/chat/[id]", params: { id: latest } });
+    else onGo({ pathname: "/new", params: { bot: bot.id } });
   }
 
   async function newThread(bot: BotView, folderId?: string) {
     const href = await commands.newThread(bot, folderId);
-    if (href) go(href);
+    if (href) onGo(href);
   }
 
   function flip(set: ReadonlySet<string>, key: string): ReadonlySet<string> {
@@ -74,96 +44,112 @@ export function AppDrawer({ navigation }: DrawerContentComponentProps) {
     return next;
   }
 
+  const groupsFound = needle ? world.groups.filter((group) => group.name.toLowerCase().includes(needle)) : world.groups;
+  const memberNames = (group: GroupView) => group.memberIds.flatMap((memberId) => world.bot(memberId)?.name ?? []).join(", ");
+  const groupRows = groupsFound.map((group) => (
+    <GroupRow key={group.id} group={group} members={memberNames(group)} onPress={() => onGo({ pathname: "/chat/[id]", params: { id: group.threadId } })} />
+  ));
+
+  if (found) {
+    return found.length || groupsFound.length ? (
+      <View style={styles.results}>
+        {groupRows}
+        {found.map((thread) => (
+          <ThreadRow key={thread.id} thread={thread} onPress={() => onGo({ pathname: "/chat/[id]", params: { id: thread.id } })} />
+        ))}
+      </View>
+    ) : (
+      <Txt variant="subhead" tone="tertiary" style={styles.noResults}>
+        No chats match.
+      </Txt>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-      <View style={styles.search}>
-        <Search size={18} color={colors.text3} strokeWidth={size.iconStroke} />
-        <TextInput
-          accessibilityLabel="Search chats"
-          placeholder="Search chats"
-          placeholderTextColor={colors.text3}
-          selectionColor={colors.text}
-          style={styles.searchInput}
-          value={query}
-          onChangeText={setQuery}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-        />
-      </View>
-
-      <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {found ? (
-          found.length ? (
-            <View style={styles.results}>
-              {found.map((thread) => (
-                <ThreadRow key={thread.id} thread={thread} onPress={() => go({ pathname: "/chat/[id]", params: { id: thread.id } })} />
-              ))}
-            </View>
-          ) : (
-            <Txt variant="subhead" tone="tertiary" style={styles.noResults}>
-              No chats match.
+    <View>
+      {world.sections.map((section: BotSection) => {
+        const folded = collapsed.has(section.name);
+        const Chevron = folded ? ChevronRight : ChevronDown;
+        return (
+          <View key={section.name}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={section.name}
+              accessibilityState={{ expanded: !folded }}
+              onPress={() => setCollapsed((current) => flip(current, section.name))}
+              style={styles.sectionHeader}
+            >
+              <Txt variant="overline" tone="secondary" style={styles.fill}>
+                {section.name}
+              </Txt>
+              <Chevron size={14} color={colors.text3} strokeWidth={size.iconStroke} />
+            </Pressable>
+            {folded
+              ? null
+              : section.bots.map((bot) => (
+                  <BotRow
+                    key={bot.id}
+                    bot={bot}
+                    threads={threadsOf(bot)}
+                    open={expanded.has(bot.id)}
+                    onToggle={() => setExpanded((current) => flip(current, bot.id))}
+                    onOpen={() => openBot(bot)}
+                    onOpenThread={(threadId) => onGo({ pathname: "/chat/[id]", params: { id: threadId } })}
+                    onNewThread={(folderId) => void newThread(bot, folderId)}
+                    onNewFolder={() => router.push({ pathname: "/sheets/new-folder", params: { bot: bot.id } })}
+                    onMore={() => router.push({ pathname: "/sheets/bot-menu", params: { bot: bot.id } })}
+                  />
+                ))}
+          </View>
+        );
+      })}
+      {groupRows.length ? (
+        <View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={GROUP_CHATS}
+            accessibilityState={{ expanded: !groupsFolded }}
+            onPress={() => setGroupsFolded((folded) => !folded)}
+            style={styles.sectionHeader}
+          >
+            <Txt variant="overline" tone="secondary" style={styles.fill}>
+              {GROUP_CHATS}
             </Txt>
-          )
-        ) : null}
-        {found ? null : <NavItem icon={Inbox} label="Inbox" count={needsYou} onPress={() => go("/inbox")} />}
-
-        {found ? null : world.sections.map((section: BotSection) => {
-          const folded = collapsed.has(section.name);
-          const Chevron = folded ? ChevronRight : ChevronDown;
-          return (
-            <View key={section.name}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={section.name}
-                accessibilityState={{ expanded: !folded }}
-                onPress={() => setCollapsed((current) => flip(current, section.name))}
-                style={styles.sectionHeader}
-              >
-                <Txt variant="overline" tone="secondary" style={styles.fill}>
-                  {section.name}
-                </Txt>
-                <Chevron size={14} color={colors.text3} strokeWidth={size.iconStroke} />
-              </Pressable>
-              {folded
-                ? null
-                : section.bots.map((bot) => (
-                    <BotRow
-                      key={bot.id}
-                      bot={bot}
-                      threads={threadsOf(bot)}
-                      open={expanded.has(bot.id)}
-                      onToggle={() => setExpanded((current) => flip(current, bot.id))}
-                      onOpen={() => openBot(bot)}
-                      onOpenThread={(threadId) => go({ pathname: "/chat/[id]", params: { id: threadId } })}
-                      onNewThread={(folderId) => void newThread(bot, folderId)}
-                      onNewFolder={() => router.push({ pathname: "/sheets/new-folder", params: { bot: bot.id } })}
-                      onMore={() => router.push({ pathname: "/sheets/bot-menu", params: { bot: bot.id } })}
-                    />
-                  ))}
-            </View>
-          );
-        })}
-      </ScrollView>
-
-      <View style={styles.bottomNav}>
-        <NavItem icon={Zap} label="Automations" onPress={() => go("/automations")} />
-        <NavItem icon={Monitor} label="Computers" onPress={() => go("/computers")} />
-        <NavItem icon={Blocks} label="Apps" onPress={() => go("/apps")} />
-      </View>
-
-      <View style={styles.footer}>
-        <Avatar label={footer.initials} size="md" />
-        <View style={styles.fill}>
-          <Txt variant="callout" weight="600" numberOfLines={1}>
-            {footer.name}
-          </Txt>
-          <Txt variant="footnote" tone="secondary" numberOfLines={1}>
-            {footer.email}
-          </Txt>
+            {groupsFolded ? (
+              <ChevronRight size={14} color={colors.text3} strokeWidth={size.iconStroke} />
+            ) : (
+              <ChevronDown size={14} color={colors.text3} strokeWidth={size.iconStroke} />
+            )}
+          </Pressable>
+          {groupsFolded ? null : groupRows}
         </View>
-        <IconButton icon={Settings} label="Settings" onPress={() => go("/settings")} />
+      ) : null}
+    </View>
+  );
+}
+
+function GroupRow({ group, members, onPress }: { group: GroupView; members: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${group.name}, group chat`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.groupRow, pressed && styles.pressed]}
+    >
+      <View style={styles.groupIcon}>
+        <Users size={16} color={colors.text2} strokeWidth={size.iconStroke} />
       </View>
-    </SafeAreaView>
+      <View style={styles.fill}>
+        <Txt variant="callout" weight={group.unread ? "600" : "500"} numberOfLines={1}>
+          {group.name}
+        </Txt>
+        {members ? (
+          <Txt variant="caption" weight="400" tone="tertiary" numberOfLines={1}>
+            {members}
+          </Txt>
+        ) : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -326,51 +312,16 @@ function RowButton({ icon: Icon, label, onPress }: { icon: LucideIcon; label: st
   );
 }
 
-function NavItem({ icon: Icon, label, count, onPress }: { icon: LucideIcon; label: string; count?: number; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-      <Icon size={size.icon} color={colors.text} strokeWidth={size.iconStroke} />
-      <Txt variant="callout" style={styles.fill}>
-        {label}
-      </Txt>
-      {count ? <CountBadge count={count} /> : null}
-    </Pressable>
-  );
-}
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bgRaised },
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
-  content: { paddingBottom: space[4] },
-  search: {
-    marginHorizontal: space[3],
-    marginTop: space[2],
-    marginBottom: space[3],
-    height: 40,
-    paddingHorizontal: space[3],
-    borderRadius: radius.md,
-    backgroundColor: colors.surface1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space[2],
-  },
-  searchInput: { ...type.callout, flex: 1, color: colors.text, paddingVertical: 0 },
   results: { marginHorizontal: space[2] },
   noResults: { paddingHorizontal: space[4], paddingTop: space[2] },
   sectionHeader: { flexDirection: "row", alignItems: "center", minHeight: size.tap, paddingHorizontal: space[4], paddingTop: space[3] },
-  item: {
-    minHeight: size.tap,
-    marginHorizontal: space[2],
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space[3],
-  },
   pressed: { backgroundColor: colors.surface2 },
+  groupRow: { flexDirection: "row", alignItems: "center", gap: space[2], marginHorizontal: space[1], paddingHorizontal: space[2], minHeight: 52, borderRadius: radius.md },
+  groupIcon: { width: size.avatarSm, height: size.avatarSm, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface2 },
   botRow: { flexDirection: "row", alignItems: "center", marginHorizontal: space[1], minHeight: 52 },
   chevron: { width: 22, height: size.tap, alignItems: "center", justifyContent: "center" },
   botMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: space[2], paddingVertical: space[1], paddingHorizontal: space[1], borderRadius: radius.md },
@@ -384,14 +335,4 @@ const styles = StyleSheet.create({
   threadTitle: { flexShrink: 1 },
   openedBy: { flexShrink: 1, maxWidth: "40%" },
   noThreads: { paddingHorizontal: space[2], paddingVertical: space[2] },
-  bottomNav: { paddingVertical: space[1], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space[3],
-    paddingHorizontal: space[4],
-    paddingVertical: space[3],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
 });

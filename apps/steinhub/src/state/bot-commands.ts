@@ -16,7 +16,7 @@ export function useBotCommands() {
   }
 
   async function newThread(bot: BotView, folderId?: string): Promise<Href | null> {
-    if (!live) return { pathname: "/", params: { bot: bot.id } };
+    if (!live) return { pathname: "/new", params: { bot: bot.id } };
     try {
       const threadId = await connection.newThread(bot.id, folderId);
       return { pathname: "/chat/[id]", params: { id: threadId } };

@@ -6,6 +6,16 @@ isolated fixture; never verify mutations against the user's live app or data.
 
 UI changes follow [`DESIGN.md`](DESIGN.md).
 
+## One installed app
+
+The Mac keeps exactly one production copy of OpenMausBot
+(`com.openmausbot.app`), at `/Applications/OpenMausBot.app`. After
+`pnpm package:mac`, move the new build out of `release/` into that path,
+replacing the old copy. Never keep a rollback, `-prev` or second copy in
+`~/Applications`, `release/` or anywhere else: macOS grants Accessibility and
+Screen Recording by app id, and extra copies send those grants to the wrong
+build.
+
 ## Comments
 
 Write a comment only for what the code cannot say:

@@ -8,6 +8,7 @@ import { createInterface } from "node:readline";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createComputerSharing } from "../electron/computer-sharing.mjs";
 import { launchOwnHomeFixture, type OwnHomeFixture, type OwnServer } from "../scripts/testing/own-home-fixture.ts";
+import { deviceWord, type LentPlatform } from "./lent-computers.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 let fx: OwnHomeFixture;
@@ -59,7 +60,8 @@ it("a bot asked to use the person's lent computer is sent to shared_computer, ne
     }, { timeout: 30_000, interval: 100 }).toBe(true);
     const turn = JSON.parse(readFileSync(dump, "utf8")) as Turn;
 
-    expect(turn.systemPrompt).toMatch(/Their (Mac|PC|own computer)( \([^)]+\))? is reached only through shared_computer, never select_computer/u);
+    const device = deviceWord(process.platform as LentPlatform);
+    expect(turn.systemPrompt).toMatch(new RegExp(`Their ${device} \\([^)]+\\) is reached only through shared_computer, never select_computer`, "u"));
     expect(turn.systemPrompt).not.toContain("this computer is the user's host");
 
     const call = await agentsCall(turn.mcpConfig.mcpServers.agents);
@@ -68,7 +70,7 @@ it("a bot asked to use the person's lent computer is sent to shared_computer, ne
     const places = (await call("select_computer")).content[0].text;
     const local = (JSON.parse(places) as { options: Array<{ surface: string; available: boolean; reason?: string }> }).options.find((option) => option.surface === "local");
     expect(local?.available).toBe(false);
-    expect(local?.reason).toMatch(/^This computer is the machine this server runs on, not their (Mac|PC|own computer).* is reached only through shared_computer: call list_shared_computers/u);
+    expect(local?.reason).toMatch(new RegExp(`^This computer is the machine this server runs on, not their ${device} \\([^)]+\\)\\. Their ${device} \\([^)]+\\) is reached only through shared_computer: call list_shared_computers`, "u"));
   } finally {
     writeFileSync(release, "");
     sharing.close();

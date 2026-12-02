@@ -120,12 +120,17 @@ suite("S4 pages, tabs and page state on real Chrome", () => {
     await page.navigate(`${second}#part`);
     expect(page.url()).toBe(`${second}#part`);
     expect((await page.back()).url).toBe(second);
+    const loads = () => read<number>(`Number(document.getElementById("n").dataset.loads)`);
+    expect(await loads()).toBe(1);
     expect((await page.back()).url).toBe(first);
     expect((await page.forward()).url).toBe(second);
-    // Restored from the back-forward cache: the document was kept, its script did not run again.
-    expect(await read(`document.getElementById("n").dataset.loads`)).toBe("1");
+    const loadsAfterForward = await loads();
+    // Chrome can restore the document from its back-forward cache or load it again.
+    expect([1, 2]).toContain(loadsAfterForward);
+    expect((await page.forward()).url).toBe(`${second}#part`);
+    expect(await loads()).toBe(loadsAfterForward);
     await page.reload();
-    expect(await read(`document.getElementById("n").dataset.loads`)).toBe("2");
+    expect(await loads()).toBe(loadsAfterForward + 1);
     await page.navigate("about:blank");
     await expect(page.forward()).rejects.toThrow(/no later page/);
   });

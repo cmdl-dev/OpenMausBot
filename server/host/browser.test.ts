@@ -77,7 +77,7 @@ describe("the bots' browser host and the engine memory guard", () => {
 });
 
 describe("the bots' browser host", () => {
-  it("keeps Chrome open between browser calls until the host's whole-turn claim is released", async () => {
+  it("starts Chrome headless on desktop and keeps it open for the whole turn", async () => {
     const backend = new FakeBackend();
     const open = vi.spyOn(LocalBackend.prototype, "open").mockImplementation((request) => backend.open(request));
     try {
@@ -88,6 +88,7 @@ describe("the bots' browser host", () => {
         expect(resources.claim(`browser:${browser.session}`, turn)).toBe(true);
       });
       expect(result).not.toHaveProperty("isError", true);
+      expect(open).toHaveBeenCalledWith(expect.objectContaining({ mode: "headless" }));
       expect(await host.browserRuntime.closeUnused(browser.session)).toBe(false);
       resources.release(turn);
       expect(await host.browserRuntime.closeUnused(browser.session)).toBe(true);
